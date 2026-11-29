@@ -60,6 +60,13 @@ pnpm install
 pnpm tauri dev                 # native window with hot reload
 ```
 
+Mobile projects are not committed. Generate them once, then run on a simulator, emulator, or device:
+
+```bash
+pnpm tauri ios init && pnpm tauri ios dev           # macOS + Xcode, see ios.md
+pnpm tauri android init && pnpm tauri android dev   # Android SDK + NDK, see android.md
+```
+
 See [docs/getting-started.md](./docs/getting-started.md) for details and the [tauri 2.0](https://v2.tauri.app/) docs for Tauri specifics.
 
 ## Scripts
@@ -88,6 +95,8 @@ App logic
 - [src/react/](./src/react/) mounts React components (RainbowKit) inside Svelte
 - Context to help your LLM write Svelte is in [src/svelte.llm.txt](./src/svelte.llm.txt)
 - [src-tauri/](./src-tauri) contains the Rust code; commands are registered in [src-tauri/src/lib.rs](./src-tauri/src/lib.rs) and implemented in [src-tauri/src/helios.rs](./src-tauri/src/helios.rs)
+- The shared native entry point is `run()` in [src-tauri/src/lib.rs](./src-tauri/src/lib.rs), marked `tauri::mobile_entry_point` for iOS and Android; the desktop binary [src-tauri/src/main.rs](./src-tauri/src/main.rs) calls it
+- `pnpm tauri ios init` and `pnpm tauri android init` generate `src-tauri/gen/apple` and `src-tauri/gen/android`
 - [contracts/](./contracts/) contains Solidity, Tevm tests, Foundry tests, and deploy scripts
 - [e2e/](./e2e/) contains Playwright and Anvil end-to-end tests
 

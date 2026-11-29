@@ -29,7 +29,14 @@ pnpm dev            # browser only; Tauri commands are unavailable
 pnpm tauri build    # release bundle in src-tauri/target/release/bundle
 ```
 
-Mobile: see [ios.md](../ios.md) and [android.md](../android.md).
+Mobile projects are generated, not committed. Set your `identifier` first, then:
+
+```bash
+pnpm tauri ios init && pnpm tauri ios dev           # macOS + Xcode
+pnpm tauri android init && pnpm tauri android dev   # Android SDK + NDK
+```
+
+See [ios.md](../ios.md) and [android.md](../android.md).
 
 ## Add a Rust command
 
@@ -45,6 +52,7 @@ Mobile: see [ios.md](../ios.md) and [android.md](../android.md).
 Tevm compiles `.sol` imports at build time:
 
 ```ts
+// From a file in src/ or e2e/; from src/routes/ use "../../contracts/BankV1.s.sol"
 import { BankV1 } from "../contracts/BankV1.s.sol";
 import { createMemoryClient } from "tevm";
 
