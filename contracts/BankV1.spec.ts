@@ -29,7 +29,7 @@ beforeEach(async () => {
     await client.tevmContract({
       ...bank.write.createAccount(password),
       from: user.toString(),
-      createTransaction: true,
+      addToMempool: true,
     })
     await client.tevmMine()
 
@@ -38,7 +38,7 @@ beforeEach(async () => {
       value: parseEther('1'),
       from: user.toString(),
       throwOnFail: false,
-      createTransaction: true,
+      addToMempool: true,
     })
     await client.tevmMine()
   }
@@ -60,7 +60,7 @@ describe('BankV1', () => {
     await client.tevmContract({
       ...bank.write.withdrawEther(ahmed.toString(), hexToBigInt(password!), parseEther('1'), attacker.toString()),
       from: attacker.toString(),
-      createTransaction: true,
+      addToMempool: true,
     })
     await client.tevmMine()
 

@@ -6,12 +6,14 @@ export type ValueKind =
   | "object"
   | "primitive";
 
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
 export function classifyValue(value: unknown): ValueKind {
   if (Array.isArray(value)) {
     if (value.length === 0) return "empty-array";
-    return typeof value[0] === "object" && value[0] !== null
-      ? "object-array"
-      : "primitive-array";
+    return value.every(isPlainRecord) ? "object-array" : "primitive-array";
   }
   if (typeof value === "object" && value !== null) return "object";
   return "primitive";
@@ -33,4 +35,27 @@ export function formatPrimitive(value: unknown): string {
   if (value === undefined) return "";
   if (typeof value === "bigint") return value.toString();
   return String(value);
+}
+
+/** Pretty-prints an object/array cell without throwing on bigints or cycles. */
+export function formatObject(value: unknown): string {
+  const seen = new WeakSet<object>();
+  try {
+    return (
+      JSON.stringify(
+        value,
+        (_key, item: unknown) => {
+          if (typeof item === "bigint") return item.toString();
+          if (typeof item === "object" && item !== null) {
+            if (seen.has(item)) return "[Circular]";
+            seen.add(item);
+          }
+          return item;
+        },
+        2,
+      ) ?? String(value)
+    );
+  } catch {
+    return String(value);
+  }
 }

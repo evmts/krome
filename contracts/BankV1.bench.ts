@@ -13,12 +13,12 @@ describe('BankV1 on a Tevm memory client', () => {
     const { createdAddress } = await client.tevmDeploy(BankV1.deploy())
     await client.tevmMine()
     const bank = BankV1.withAddress(createdAddress!)
-    await client.tevmContract({ ...bank.write.createAccount(1n), from: user, createTransaction: true })
+    await client.tevmContract({ ...bank.write.createAccount(1n), from: user, addToMempool: true })
     await client.tevmContract({
       ...bank.write.depositEther(user),
       value: parseEther('1'),
       from: user,
-      createTransaction: true,
+      addToMempool: true,
     })
     await client.tevmMine()
   }, { iterations: 20, time: 0 })

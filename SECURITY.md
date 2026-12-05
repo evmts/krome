@@ -29,9 +29,10 @@ This section maps the attack surface so a reviewer can start in the right place.
 3. **Default RPC endpoints.** The defaults (`rpc.ankr.com`, `lightclientdata.org`)
    are public third-party services. The consensus RPC is a trust anchor for
    Helios; choose one you trust or run your own.
-4. **Unbounded RPC URLs.** `start_helios` accepts any URL. The frontend checks
-   for `http(s)`, but a compromised WebView can bypass it. Rust-side validation
-   of scheme and host is recommended for production.
+4. **Unbounded RPC hosts.** Both the frontend (`validateHeliosParams`) and the
+   Rust IPC handler (`validate_rpc_url` in `helios.rs`) enforce `http(s)` URLs
+   with a host, but any `http(s)` host is permitted. Restricting RPC URLs to an
+   allowlist of trusted hosts is recommended for production.
 5. **Helios is pinned by git revision.** `Cargo.toml` tracks the `master` branch;
    `Cargo.lock` pins the revision. Review the diff before `cargo update -p helios`.
 6. **`contracts/BankV1.s.sol` is intentionally insecure.** It stores passwords

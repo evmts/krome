@@ -57,5 +57,5 @@ execution RPC does not need to be trusted for the data Helios proves.
 - `RustBridge` takes an injectable `invoke`, which is the seam for tests and for
   the Playwright IPC mock in `e2e/tauri-mock.ts`.
 - `helios.rs` keeps pure helpers (`get_network`, `resolve_consensus_rpc`,
-  `data_dir`) separate from the Tauri commands so `cargo test` covers them
-  without a network.
+  `validate_rpc_url`, `data_dir`) separate from the Tauri commands so
+  `cargo test` covers them without a network.

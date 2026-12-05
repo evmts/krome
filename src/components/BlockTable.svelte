@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { classifyValue, columnsOf, formatPrimitive } from "../lib/block-format.js";
+  import { classifyValue, columnsOf, formatObject, formatPrimitive } from "../lib/block-format.js";
 
   let { block }: { block: Record<string, unknown> } = $props();
 </script>
@@ -35,7 +35,7 @@
                 {#each rows as row}
                   <tr>
                     {#each columns as column}
-                      <td>{formatPrimitive(row[column])}</td>
+                      <td>{typeof row[column] === "object" && row[column] !== null ? formatObject(row[column]) : formatPrimitive(row[column])}</td>
                     {/each}
                   </tr>
                 {/each}
@@ -45,11 +45,11 @@
             <!-- List for an array of primitives (e.g. transaction hashes) -->
             <ul class="array-list">
               {#each value as unknown[] as item}
-                <li>{formatPrimitive(item)}</li>
+                <li>{typeof item === "object" && item !== null ? formatObject(item) : formatPrimitive(item)}</li>
               {/each}
             </ul>
           {:else if kind === "object"}
-            <pre>{JSON.stringify(value, null, 2)}</pre>
+            <pre>{formatObject(value)}</pre>
           {:else}
             {formatPrimitive(value)}
           {/if}

@@ -57,6 +57,22 @@ pub fn resolve_consensus_rpc(consensus_rpc: Option<String>) -> String {
         .unwrap_or_else(|| DEFAULT_CONSENSUS_RPC.to_string())
 }
 
+/// Validates and trims an RPC URL on the Rust side of the IPC boundary so a
+/// compromised WebView cannot pass non-http(s) schemes or hostless URLs.
+pub fn validate_rpc_url(label: &str, raw: &str) -> Result<String, String> {
+    let trimmed = raw.trim();
+    let parsed =
+        tauri::Url::parse(trimmed).map_err(|_| format!("{label} must be a valid http(s) URL"))?;
+    let scheme = parsed.scheme();
+    let has_empty_authority = trimmed
+        .split_once("://")
+        .is_none_or(|(_, rest)| rest.is_empty() || rest.starts_with('/'));
+    if (scheme != "http" && scheme != "https") || !parsed.has_host() || has_empty_authority {
+        return Err(format!("{label} must be a valid http(s) URL"));
+    }
+    Ok(trimmed.to_string())
+}
+
 /// Helios checkpoint storage, scoped per network inside the app data dir so it
 /// never lands in the process working directory.
 pub fn data_dir(app_data_dir: PathBuf, network: Network) -> PathBuf {
@@ -74,6 +90,8 @@ pub async fn start_helios(
     chain_id: u64,
 ) -> Result<(), String> {
     let network = get_network(chain_id)?;
+    let execution_rpc = validate_rpc_url("RPC URL", &rpc_url)?;
+    let consensus_rpc = validate_rpc_url("Consensus RPC", &resolve_consensus_rpc(consensus_rpc))?;
     let app_data_dir = app_handle
         .path()
         .app_data_dir()
@@ -81,8 +99,8 @@ pub async fn start_helios(
 
     let mut client: Client = EthereumClientBuilder::new()
         .network(network)
-        .execution_rpc(&rpc_url)
-        .consensus_rpc(&resolve_consensus_rpc(consensus_rpc))
+        .execution_rpc(&execution_rpc)
+        .consensus_rpc(&consensus_rpc)
         .data_dir(data_dir(app_data_dir, network))
         .build()
         .map_err(|e| format!("Failed to build client: {e:?}"))?;
@@ -169,5 +187,69 @@ mod tests {
         let state = HeliosState::default();
         assert_eq!(state.get().err().as_deref(), Some("Client not started"));
         assert!(state.replace(None).unwrap().is_none());
+    }
+
+    #[test]
+    fn validate_rpc_url_accepts_http_and_https_and_trims() {
+        assert_eq!(
+            validate_rpc_url("RPC URL", "  https://rpc.example/eth  ").unwrap(),
+            "https://rpc.example/eth"
+        );
+        assert_eq!(
+            validate_rpc_url("RPC URL", "http://127.0.0.1:8545").unwrap(),
+            "http://127.0.0.1:8545"
+        );
+        assert_eq!(
+            validate_rpc_url("Consensus RPC", DEFAULT_CONSENSUS_RPC).unwrap(),
+            DEFAULT_CONSENSUS_RPC
+        );
+    }
+
+    #[test]
+    fn validate_rpc_url_rejects_non_http_and_malformed_inputs() {
+        for bad in [
+            "",
+            "   ",
+            "not-a-url",
+            "file:///etc/passwd",
+            "ftp://example.com/rpc",
+            "ws://127.0.0.1:8545",
+            "wss://rpc.example",
+            "javascript:alert(1)",
+            "data:text/plain,hello",
+            "http://",
+            "https:///no-host",
+        ] {
+            let err = validate_rpc_url("RPC URL", bad).expect_err(bad);
+            assert_eq!(err, "RPC URL must be a valid http(s) URL");
+        }
+    }
+
+    /// Property: non-http(s) schemes are always rejected for arbitrary host/path suffixes.
+    #[test]
+    fn property_non_http_schemes_are_always_rejected() {
+        let schemes = [
+            "file",
+            "ftp",
+            "ws",
+            "wss",
+            "javascript",
+            "data",
+            "ssh",
+            "mailto",
+        ];
+        let mut x: u64 = 0x517C_C1B7_2722_0A95;
+        for scheme in schemes {
+            for _ in 0..256 {
+                x ^= x << 13;
+                x ^= x >> 7;
+                x ^= x << 17;
+                let candidate = format!("{scheme}://host-{x:x}.example/path");
+                assert!(
+                    validate_rpc_url("RPC URL", &candidate).is_err(),
+                    "must reject {candidate}"
+                );
+            }
+        }
     }
 }

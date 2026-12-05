@@ -1,11 +1,13 @@
 import fc from "fast-check";
 import { describe, expect, test } from "vitest";
-import { classifyValue, columnsOf, formatPrimitive } from "./block-format.js";
+import { classifyValue, columnsOf, formatObject, formatPrimitive } from "./block-format.js";
 
 describe("classifyValue", () => {
   test.each([
     [[], "empty-array"],
     [[{ index: "0x1" }], "object-array"],
+    [[{ a: 1 }, null], "primitive-array"],
+    [[[1, 2]], "primitive-array"],
     [["0xabc"], "primitive-array"],
     [[null], "primitive-array"],
     [{ a: 1 }, "object"],
@@ -46,5 +48,30 @@ describe("formatPrimitive", () => {
     ["0x1", "0x1"],
   ])("%s -> %j", (value, text) => {
     expect(formatPrimitive(value)).toBe(text);
+  });
+});
+
+describe("formatObject", () => {
+  test("serializes objects containing bigint values without throwing", () => {
+    expect(JSON.parse(formatObject({ gasUsed: 21_000n, nested: { value: 0n } }))).toEqual({
+      gasUsed: "21000",
+      nested: { value: "0" },
+    });
+  });
+
+  test("handles circular references without throwing", () => {
+    const self: Record<string, unknown> = { name: "loop" };
+    self.self = self;
+    expect(JSON.parse(formatObject(self))).toEqual({ name: "loop", self: "[Circular]" });
+  });
+
+  test("round-trips arbitrary JSON values without throwing (property)", () => {
+    fc.assert(
+      fc.property(fc.jsonValue(), (v) => {
+        const text = formatObject(v);
+        return typeof text === "string" && JSON.stringify(JSON.parse(text)) === JSON.stringify(v);
+      }),
+      { numRuns: 1000 },
+    );
   });
 });

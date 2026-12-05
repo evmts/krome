@@ -30,7 +30,7 @@ What sets Krome apart is its uncompromising focus on both user experience and de
   - Simple, declarative syntax
 - 📱 **Mobile First**: First-class mobile support out of the box
 - 🔒 **Security First**:
-  - [Tauri](https://tauri.app/v1/guides/security/security)'s security-focused architecture
+  - [Tauri](https://v2.tauri.app/security/)'s security-focused architecture
   - Audited dependencies and minimal attack surface
 - ⚡ **Optimistic Updates**: Built-in support for snappy UIs with optimistic operations
 - 👛 **Wallet Integration**:
