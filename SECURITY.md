@@ -48,9 +48,13 @@ This section maps the attack surface so a reviewer can start in the right place.
 - `viem` is pinned to 2.46.0 through a pnpm override: published tevm
   (<= 1.0.0-next.149) imports a chain viem 2.46.1 removed. Remove the override
   once a tevm release built from current tevm `main` is published.
-- As of 2026-11-24, `pnpm audit` reports 2 critical and 19 high advisories, down
-  from 4 critical and 48 high. The criticals are `tinypool`, reached through
-  `vitest`, which published `@tevm/memory-client` lists as a runtime
-  dependency (fixed on tevm `main`, not yet released). Test-runner code is not
-  part of the app bundle. The SvelteKit advisories cover server features
-  (remote functions, form actions) that a static Tauri SPA does not run.
+- As of 2026-12-06, `pnpm audit` reports 2 critical and 3 high advisories (down
+  from 3 critical and 22 high after safe same-major overrides in
+  `pnpm-workspace.yaml` for `browserslist`, `cross-spawn`, `effect`, `fast-uri`,
+  `serialize-javascript`, `tmp`, and `ws`). The remaining criticals are
+  `tinypool`, reached through `vitest`, which published `@tevm/memory-client`
+  lists as a runtime dependency (fixed on tevm `main`, not yet released); the
+  remaining 3 highs are major/breaking jumps (`@sveltejs/kit` v3, `zod` v4, and
+  ESM-only `decode-uri-component` 0.5). Test-runner code is not part of the app
+  bundle, and the SvelteKit advisory covers server features (remote functions,
+  form actions) that a static Tauri SPA does not run.
