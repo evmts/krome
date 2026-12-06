@@ -1,0 +1,6 @@
+verification:
+  title: Reviewed verification inputs
+  run: bash .agents/uphill/measure.sh
+  source-drift:
+    description: Count failed safety inventory and model binding checks.
+    poor: 2

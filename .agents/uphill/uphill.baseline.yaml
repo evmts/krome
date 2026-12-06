@@ -1,0 +1,2 @@
+verification:
+  source-drift: { baseline: 0, target: 0 }

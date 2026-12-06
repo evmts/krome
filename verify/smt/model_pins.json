@@ -1,0 +1,16 @@
+{
+  "bridge.smt2": {
+    "src/lib/helios-config.ts": "bbb5d2bcddf2fbaf3d6dae6f957bb1bef697f6c1d0022b74dbfec48d107786e1",
+    "src-tauri/src/helios.rs": "5a0e2a32cdd9368753e83d53bd22f3cb8ae0a61e23f3344516487983455de5c1",
+    "src/lib/rust-bridge.ts": "d7c76fff6ebecc8b45f4ab97358b85a9d754dca624046580ba9bac56dcb352f0",
+    "verify/smt/proofs/bridge.smt2": "99338c533cfb0eb21d32efcc3a787c7d032d31890fb2e657939a197ab5401f2b"
+  },
+  "format.smt2": {
+    "src/lib/block-format.ts": "f0fd3e5257619c524c61f5729a4cc2882f329f8583f1e360ead88448407b472f",
+    "verify/smt/proofs/format.smt2": "55e819de853520f3c43df244d5b499b6607454592b7d7a1d0d4eb347260b0607"
+  },
+  "poll.smt2": {
+    "src/lib/block-poller.ts": "fc3c91a9454b0bd046c36847f0f5b2e159b11e4c1d37ba1a67d8c425d7f1ff23",
+    "verify/smt/proofs/poll.smt2": "50dae92ed4e799a262ee6037ad88aea346875bf4d7d4ff7cf0567284ef4d3d0e"
+  }
+}

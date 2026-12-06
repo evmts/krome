@@ -17,6 +17,7 @@ export type ValidationResult =
   | { ok: false; errors: string[] };
 
 function isHttpUrl(value: string): boolean {
+  if (!/^https?:\/\/[^/\\?#\s]/i.test(value)) return false;
   let url: URL;
   try {
     url = new URL(value);

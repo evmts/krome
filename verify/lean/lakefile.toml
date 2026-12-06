@@ -1,0 +1,9 @@
+name = "Krome"
+defaultTargets = ["Krome"]
+[leanOptions]
+warningAsError = true
+[[lean_lib]]
+name = "Krome"
+[[lean_exe]]
+name = "pollOracle"
+root = "Oracle"

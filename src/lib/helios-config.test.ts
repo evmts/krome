@@ -25,6 +25,12 @@ describe("validateHeliosParams", () => {
     expect(result).toEqual({ ok: true, params: { rpcUrl: "http://localhost:8545", chainId: 1 } });
   });
 
+  test.each(["http:example.org", "https:///example.org", "https://\\example.org"])(
+    "rejects a missing explicit authority in %s", (rpcUrl) => {
+      expect(validateHeliosParams({ rpcUrl, chainId: 1 }).ok).toBe(false);
+    },
+  );
+
   test("reports every problem at once", () => {
     const result = validateHeliosParams({ rpcUrl: "ftp://x", consensusRpc: "nope", chainId: 10 });
     expect(result.ok).toBe(false);
@@ -72,4 +78,21 @@ describe("validateHeliosParams properties (fuzz)", () => {
       { numRuns: 2000 },
     );
   });
+});
+
+test("scheme and authority mutation corpus agrees for both RPC fields", () => {
+  const runs = Number(process.env.KROME_FUZZ_RUNS ?? 2000);
+  if (!Number.isSafeInteger(runs) || runs <= 0) throw new Error("invalid fuzz count");
+  fc.assert(fc.property(
+    fc.constantFrom("http", "HTTPS", "ftp", "ws"),
+    fc.constantFrom("://", ":", ":/", ":///", "://\\\\", "://?"),
+    fc.integer({ min: 1, max: 65535 }),
+    (scheme, delimiter, port) => {
+      const candidate = `${scheme}${delimiter}rpc.example:${port}/eth`;
+      const expected = /^(http|https)$/i.test(scheme) && delimiter === "://";
+      return [ { rpcUrl: candidate }, { rpcUrl: "http://rpc.example", consensusRpc: candidate } ]
+        .every(fields => validateHeliosParams({ ...fields, chainId: 1 }).ok === expected);
+    },
+  ), { numRuns: runs, seed: 1616 });
+  console.log(`RPC fuzz vectors: ${runs}`);
 });

@@ -65,8 +65,13 @@ pub fn validate_rpc_url(label: &str, raw: &str) -> Result<String, String> {
         tauri::Url::parse(trimmed).map_err(|_| format!("{label} must be a valid http(s) URL"))?;
     let scheme = parsed.scheme();
     let has_empty_authority = trimmed
-        .split_once("://")
-        .is_none_or(|(_, rest)| rest.is_empty() || rest.starts_with('/'));
+        .split_once(':')
+        .and_then(|(_, rest)| rest.strip_prefix("//"))
+        .is_none_or(|rest| {
+            rest.is_empty()
+                || rest.starts_with(['/', '\\', '?', '#'])
+                || rest.starts_with(char::is_whitespace)
+        });
     if (scheme != "http" && scheme != "https") || !parsed.has_host() || has_empty_authority {
         return Err(format!("{label} must be a valid http(s) URL"));
     }
@@ -131,6 +136,23 @@ pub async fn get_latest_block(state: State<'_, HeliosState>) -> Result<Value, St
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    proptest::proptest! {
+        #[test]
+        fn explicit_authority(scheme in "(?i:https?)", host in "[a-z]{1,16}") {
+            let url = format!("{scheme}://{host}.example");
+            let result = validate_rpc_url("RPC", &url);
+            if scheme.is_ascii() {
+                proptest::prop_assert_eq!(result, Ok(url));
+            } else {
+                proptest::prop_assert!(result.is_err());
+            }
+            for delimiter in ["/", "\\", "#", "?"] {
+                let malformed = format!("{scheme}://{delimiter}{host}.example");
+                proptest::prop_assert!(validate_rpc_url("RPC", &malformed).is_err());
+            }
+        }
+    }
 
     #[test]
     fn mainnet_is_supported() {
@@ -219,6 +241,8 @@ mod tests {
             "data:text/plain,hello",
             "http://",
             "https:///no-host",
+            "Httpſ://a.example",
+            "https:host.example/path://suffix",
         ] {
             let err = validate_rpc_url("RPC URL", bad).expect_err(bad);
             assert_eq!(err, "RPC URL must be a valid http(s) URL");

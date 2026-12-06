@@ -1,0 +1,8 @@
+(set-logic QF_LIA)
+(declare-const rows Int)
+(declare-const records Int)
+(assert (and (<= 0 records) (<= records rows)))
+(define-fun objectTable () Bool (ite (= rows 0) false (= records rows)))
+(check-sat)
+(assert (distinct objectTable (and (> records 0) (= records rows))))
+(check-sat)

@@ -4512,6 +4512,7 @@ name = "krome"
 version = "0.1.0"
 dependencies = [
  "helios",
+ "proptest",
  "serde",
  "serde_json",
  "tauri",
