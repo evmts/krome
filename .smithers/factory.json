@@ -29,7 +29,17 @@
         "on": "manual",
         "flow": "deps-rebuild",
         "title": "Run deps rebuild, Rust & URL security check"
+      },
+      {
+        "on": "github.push",
+        "flow": "ci"
+      },
+      {
+        "on": "github.pull_request",
+        "flow": "ci"
       }
     ]
-  }
+  },
+  "id": "repository",
+  "hostedCi": 1
 }
