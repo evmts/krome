@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, test } from "vitest";
 import { SUPPORTED_CHAIN_IDS, validateHeliosParams } from "./helios-config.js";
 
@@ -49,8 +49,8 @@ describe("validateHeliosParams", () => {
 });
 
 describe("validateHeliosParams properties (fuzz)", () => {
-  test("never throws on arbitrary input", () => {
-    fc.assert(
+  test("never throws on arbitrary input", async () => {
+    await fc.assert(
       fc.property(fc.string(), fc.option(fc.string(), { nil: undefined }), fc.double(), (rpcUrl, consensusRpc, chainId) => {
         validateHeliosParams({ rpcUrl, consensusRpc, chainId });
       }),
@@ -58,8 +58,8 @@ describe("validateHeliosParams properties (fuzz)", () => {
     );
   });
 
-  test("accepted params are always trimmed http(s) URLs with a supported chain", () => {
-    fc.assert(
+  test("accepted params are always trimmed http(s) URLs with a supported chain", async () => {
+    await fc.assert(
       fc.property(
         fc.oneof(fc.webUrl(), fc.string()),
         fc.oneof(fc.webUrl(), fc.constant(""), fc.string()),
@@ -80,10 +80,10 @@ describe("validateHeliosParams properties (fuzz)", () => {
   });
 });
 
-test("scheme and authority mutation corpus agrees for both RPC fields", () => {
+test("scheme and authority mutation corpus agrees for both RPC fields", async () => {
   const runs = Number(process.env.KROME_FUZZ_RUNS ?? 2000);
   if (!Number.isSafeInteger(runs) || runs <= 0) throw new Error("invalid fuzz count");
-  fc.assert(fc.property(
+  await fc.assert(fc.property(
     fc.constantFrom("http", "HTTPS", "ftp", "ws"),
     fc.constantFrom("://", ":", ":/", ":///", "://\\\\", "://?"),
     fc.integer({ min: 1, max: 65535 }),

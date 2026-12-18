@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, test } from "vitest";
 import { classifyValue, columnsOf, formatObject, formatPrimitive } from "./block-format.js";
 
@@ -18,9 +18,9 @@ describe("classifyValue", () => {
     expect(classifyValue(value)).toBe(kind);
   });
 
-  test("is total over arbitrary JSON (fuzz)", () => {
+  test("is total over arbitrary JSON (fuzz)", async () => {
     const kinds = new Set(["empty-array", "object-array", "primitive-array", "object", "primitive"]);
-    fc.assert(fc.property(fc.jsonValue(), (v) => kinds.has(classifyValue(v))), { numRuns: 2000 });
+    await fc.assert(fc.property(fc.jsonValue(), (v) => kinds.has(classifyValue(v))), { numRuns: 2000 });
   });
 });
 
@@ -29,8 +29,8 @@ describe("columnsOf", () => {
     expect(columnsOf([{ a: 1, b: 2 }, { b: 3, c: 4 }])).toEqual(["a", "b", "c"]);
   });
 
-  test("covers every key of every row with no duplicates (property)", () => {
-    fc.assert(
+  test("covers every key of every row with no duplicates (property)", async () => {
+    await fc.assert(
       fc.property(fc.array(fc.dictionary(fc.string(), fc.integer())), (rows) => {
         const cols = columnsOf(rows);
         return new Set(cols).size === cols.length && rows.every((r) => Object.keys(r).every((k) => cols.includes(k)));
@@ -65,8 +65,8 @@ describe("formatObject", () => {
     expect(JSON.parse(formatObject(self))).toEqual({ name: "loop", self: "[Circular]" });
   });
 
-  test("round-trips arbitrary JSON values without throwing (property)", () => {
-    fc.assert(
+  test("round-trips arbitrary JSON values without throwing (property)", async () => {
+    await fc.assert(
       fc.property(fc.jsonValue(), (v) => {
         const text = formatObject(v);
         return typeof text === "string" && JSON.stringify(JSON.parse(text)) === JSON.stringify(v);
