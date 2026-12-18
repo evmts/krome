@@ -103,7 +103,7 @@
     />
   </div>
 
-  <form {onsubmit}>
+  <form {onsubmit} aria-busy={appState.loading}>
     <div>
       <label for="rpcUrl">RPC URL:</label>
       <input
@@ -142,50 +142,70 @@
     <p>Loading Helios, please wait...</p>
   {/if}
 
-  <p data-testid="status">{appState.statusMsg}</p>
+  <p role="status" data-testid="status">{appState.statusMsg}</p>
   <BlockTable block={appState.latestBlock ?? {}} />
 </main>
 
 <style>
-  .container {
+  :global(body) {
     margin: 0;
-    padding-top: 10vh;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    text-align: center;
+    background: #f6f9fb;
+    color: #102e40;
+    font-family: system-ui, sans-serif;
+  }
+  .container {
+    --edge: #d1dfe7;
+    --accent: #006778;
+    max-width: 70rem;
+    padding: clamp(1rem, 4vw, 3rem);
+    margin: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
+    gap: 1rem;
   }
-  .rainbow-wrapper {
-    width: 100%;
-    display: flex;
-    justify-content: center;
-    margin-bottom: 20px;
+  h1 { font-size: clamp(1.5rem, 3vw, 2rem); letter-spacing: -0.035em; margin: 0; }
+  .rainbow-wrapper { justify-self: end; }
+  form, p { grid-column: 1 / -1; }
+  form {
+    padding: clamp(1rem, 3vw, 1.5rem);
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 7rem;
+    background: white;
+    border: 1px solid var(--edge);
+    border-radius: 1rem;
+    box-shadow: 0 3px 10px #102e4008;
   }
-  form > div {
-    margin-bottom: 10px;
+  label { display: block; font-weight: 600; font-size: .875rem; margin-bottom: .4rem; }
+  input, button {
+    box-sizing: border-box;
+    min-height: 44px;
+    font: inherit;
+    padding: .65rem .8rem;
+    border-radius: .5rem;
   }
-  label {
-    margin-right: 10px;
-  }
-  input {
-    padding: 0.6em 1.2em;
-    border-radius: 8px;
-    border: 1px solid #ccc;
-  }
+  input { width: 100%; color: inherit; border: 1px solid #8097a6; }
   button {
-    padding: 0.6em 1.2em;
-    border-radius: 8px;
+    grid-column: 1 / -1;
+    justify-self: start;
     border: none;
-    background-color: #24c8db;
+    background: var(--accent);
     color: white;
+    font-weight: 600;
     cursor: pointer;
   }
-  button:hover {
-    background-color: #1aa1c9;
+  button:enabled:hover { background: #004b5c; }
+  button:disabled { background: #536775; cursor: progress; }
+  :is(input, button):focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  p { margin: 0; overflow-wrap: anywhere; }
+  p:empty { margin-block: -.5rem; }
+  @media (prefers-reduced-motion: no-preference) {
+    button { transition: background-color 150ms; }
   }
-  button:disabled {
-    background-color: #ccc;
-    cursor: not-allowed;
+  @media (max-width: 44rem) {
+    .container, form { grid-template-columns: minmax(0, 1fr); }
+    .rainbow-wrapper { justify-self: start; }
+    button { justify-self: stretch; }
   }
 </style>

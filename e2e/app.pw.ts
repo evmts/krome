@@ -48,3 +48,14 @@ test("shows the Rust error when Helios fails to start", async ({ page }) => {
   await expect(page.getByTestId("status")).toHaveText("Error starting Helios: Failed to start client: timeout");
   await expect(page.getByRole("button", { name: "Start Helios and Get Latest Block" })).toBeEnabled();
 });
+
+test("long hashes and status feedback fit a phone viewport", async ({ page }) => {
+  const hash = "0x" + "ab".repeat(32);
+  await page.setViewportSize({ width: 320, height: 680 });
+  await mockTauri(page, { hashes: [hash] });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Start Helios and Get Latest Block" }).click();
+  await expect(page.getByText(hash, { exact: true }).first()).toBeVisible();
+  await expect(page.getByTestId("status")).toHaveAttribute("role", "status");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});

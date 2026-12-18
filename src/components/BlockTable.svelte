@@ -4,7 +4,7 @@
   let { block }: { block: Record<string, unknown> } = $props();
 </script>
 
-<table class="block-table" data-testid="block-table">
+<table aria-label="Latest block" class="block-table" data-testid="block-table">
   <thead>
     <tr>
       <th>Field</th>
@@ -15,7 +15,7 @@
     {#each Object.entries(block) as [key, value] (key)}
       {@const kind = classifyValue(value)}
       <tr>
-        <td class="key">{key}</td>
+        <th scope="row" class="key">{key}</th>
         <td class="value">
           {#if kind === "empty-array"}
             <em>Empty Array</em>
@@ -23,7 +23,7 @@
             {@const rows = value as Record<string, unknown>[]}
             {@const columns = columnsOf(rows)}
             <!-- Nested table for an array of objects (e.g. withdrawals) -->
-            <table class="nested-table">
+            <div class="scroll"><table class="nested-table" aria-label={key}>
               <thead>
                 <tr>
                   {#each columns as column}
@@ -40,7 +40,7 @@
                   </tr>
                 {/each}
               </tbody>
-            </table>
+            </table></div>
           {:else if kind === "primitive-array"}
             <!-- List for an array of primitives (e.g. transaction hashes) -->
             <ul class="array-list">
@@ -61,53 +61,30 @@
 
 <style>
   .block-table {
+    grid-column: 1 / -1;
+    table-layout: fixed;
     width: 100%;
     border-collapse: collapse;
-    margin: 20px 0;
-    font-family: sans-serif;
-    font-size: 14px;
+    font-size: .875rem;
+    background: white;
+    overflow-wrap: anywhere;
   }
-
-  .block-table th,
-  .block-table td {
-    border: 1px solid #ddd;
-    padding: 8px;
+  th, td {
+    border: 1px solid var(--edge, #d1dfe7);
+    padding: .7rem;
     text-align: left;
+    vertical-align: top;
   }
-
-  .block-table th {
-    background-color: #f4f4f4;
-    font-weight: bold;
-  }
-
-  .block-table tr:nth-child(even) {
-    background-color: #fafafa;
-  }
-
-  .block-table tr:hover {
-    background-color: #f1f1f1;
-  }
-
-  .nested-table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 8px;
-  }
-
-  .nested-table th,
-  .nested-table td {
-    border: 1px solid #ccc;
-    padding: 6px;
-    font-size: 12px;
-  }
-
-  .nested-table th {
-    background-color: #eaeaea;
-  }
-
-  .array-list {
-    list-style: disc;
-    margin: 0;
-    padding-left: 20px;
-  }
-</style> 
+  th { font-weight: 600; }
+  .block-table > thead > tr > th:first-child { width: 26%; }
+  thead { background: #e4f1f4; }
+  tbody tr:nth-child(even) { background: #f6f9fb; }
+  tbody tr:hover { background: #edf6f8; }
+  .value { font: .8125rem/1.55 ui-monospace, monospace; }
+  .scroll { overflow-x: auto; }
+  .nested-table { border-collapse: collapse; min-width: 100%; }
+  .nested-table :is(td, th) { min-width: 8rem; padding: .45rem; }
+  pre { white-space: pre-wrap; margin: 0; font: inherit; }
+  .array-list { list-style: none; margin: 0; padding: 0; }
+  li + li { margin-top: .5rem; }
+</style>
