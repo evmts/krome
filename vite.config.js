@@ -1,3 +1,5 @@
+import adapter from "@sveltejs/adapter-static";
+import { vitePreprocess } from "@sveltejs/vite-plugin-svelte";
 import { defineConfig } from "vite";
 import { sveltekit } from "@sveltejs/kit/vite";
 import { vitePluginTevm as tevm } from 'tevm/bundler/vite-plugin';
@@ -7,7 +9,11 @@ const host = process.env.TAURI_DEV_HOST;
 // https://vitejs.dev/config/
 export default defineConfig(async () => ({
   plugins: [
-    sveltekit(),
+    sveltekit({
+      preprocess: vitePreprocess(),
+      // Tauri serves the client app without a Node.js server.
+      adapter: adapter({ fallback: "index.html" }),
+    }),
     tevm(),
   ],
 

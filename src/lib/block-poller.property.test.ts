@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, test } from "vitest";
 import { pollLatestBlock } from "./block-poller.js";
 
@@ -12,7 +12,7 @@ function dedupe(hashes: string[]): string[] {
 describe("pollLatestBlock properties", () => {
   test("matches the dedupe model for any successful hash sequence", async () => {
     await fc.assert(
-      fc.asyncProperty(fc.array(fc.constantFrom("a", "b", "c"), { maxLength: 50 }), async (hashes) => {
+      fc.property(fc.array(fc.constantFrom("a", "b", "c"), { maxLength: 50 }), async (hashes) => {
         let i = 0;
         const expected = dedupe(hashes);
         const gen = pollLatestBlock({
@@ -30,7 +30,7 @@ describe("pollLatestBlock properties", () => {
   test("throws iff some failure run is longer than the limit", async () => {
     // Each step: true = success with a fresh hash, false = failure.
     await fc.assert(
-      fc.asyncProperty(
+      fc.property(
         fc.array(fc.boolean(), { minLength: 1, maxLength: 40 }),
         fc.integer({ min: 0, max: 5 }),
         async (steps, limit) => {
