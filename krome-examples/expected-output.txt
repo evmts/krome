@@ -1,0 +1,13 @@
+Helios started on chain 1
+
+Verified block 2, 2026-03-02 09:00:11 UTC
+  rpc-a.example: Nothing to claim yet. The cliff ends 2026-03-02 09:00:20 UTC.
+
+Verified block 3, 2026-03-02 09:00:23 UTC
+  rpc-a.example: Claiming now pays 12 ETH.
+  The wallet sends claim(). rpc-a.example stops at block 3.
+
+Verified block 4, 2026-03-02 09:00:35 UTC
+  Preview refused: rpc-a.example does not have block 4, which Helios has verified. It is probably behind. Retry in a few seconds or switch to another RPC.
+  Switched to rpc-b.example.
+  rpc-b.example: Nothing left to claim. The next month unlocks 2026-04-01 09:00:20 UTC.
