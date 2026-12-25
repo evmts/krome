@@ -1,7 +1,7 @@
 {
   "bridge.smt2": {
     "src/lib/helios-config.ts": "bbb5d2bcddf2fbaf3d6dae6f957bb1bef697f6c1d0022b74dbfec48d107786e1",
-    "src-tauri/src/helios.rs": "d66ab841726be555649924053a016eb4e6b09ac204b16665ff4ddb70a53a6866",
+    "src-tauri/src/helios.rs": "86e8c9d393c5d34c3a953dbceb056868024588bd40eac89a278fa3d3cc8eb636",
     "src/lib/rust-bridge.ts": "488c0c60c4eeaf6198b54008e86f78ea59370e51ab027ec07f15de6118a69218",
     "verify/smt/proofs/bridge.smt2": "99338c533cfb0eb21d32efcc3a787c7d032d31890fb2e657939a197ab5401f2b"
   },

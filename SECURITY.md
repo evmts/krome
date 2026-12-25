@@ -15,7 +15,7 @@ This section maps the attack surface so a reviewer can start in the right place.
 | --- | --- | --- |
 | WebView → Rust IPC | `src-tauri/src/lib.rs`, `src-tauri/src/helios.rs` | Two commands: `start_helios`, `get_latest_block`. Arguments are user-controlled strings and a `u64`. |
 | Tauri permissions | `src-tauri/capabilities/default.json` | `core:default`, `opener:default` for the `main` window only. |
-| Rust → network | `helios.rs` | Execution RPC is untrusted; Helios verifies its data against the consensus light client. The consensus RPC and the initial checkpoint are trusted. |
+| Rust → network | `helios.rs` | Execution RPC is untrusted; Helios verifies its data against the consensus light client. `start_helios` first asks it for its chain ID, which shows that it answers, not that its data is right. The consensus RPC and the initial checkpoint are trusted. |
 | Rust → disk | `helios.rs` `data_dir` | Checkpoints in `<app data dir>/helios/<network>`. |
 | WebView → network | RainbowKit / WalletConnect, RPC transports in `+page.svelte` | Third-party JS with network access. |
 
@@ -59,7 +59,10 @@ This section maps the attack surface so a reviewer can start in the right place.
   `serialize-javascript`, `tmp`, and `ws`). The remaining criticals are
   `tinypool`, reached through `vitest`, which published `@tevm/memory-client`
   lists as a runtime dependency (fixed on tevm `main`, not yet released); the
-  remaining 3 highs are major/breaking jumps (`@sveltejs/kit` v3, `zod` v4, and
-  ESM-only `decode-uri-component` 0.5). Test-runner code is not part of the app
+  3 highs on that date were major/breaking jumps (`@sveltejs/kit` v3, `zod` v4,
+  and ESM-only `decode-uri-component` 0.5). Test-runner code is not part of the app
   bundle, and the SvelteKit advisory covers server features (remote functions,
   form actions) that a static Tauri SPA does not run.
+- `@sveltejs/kit` has since moved to v3: `package.json` declares `^3.5.3` and
+  `pnpm-lock.yaml` resolves 3.5.3. The counts above predate that change; rerun
+  `pnpm audit` for current ones.
