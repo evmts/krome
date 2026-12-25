@@ -1,0 +1,414 @@
+{
+ "note": "Real frontend build; Rust commands answered by a stand-in with synthetic blocks.",
+ "validation": [
+  {
+   "input": {
+    "rpcUrl": "https://rpc.example/eth",
+    "chainId": 1
+   },
+   "output": {
+    "ok": true,
+    "params": {
+     "rpcUrl": "https://rpc.example/eth",
+     "chainId": 1
+    }
+   }
+  },
+  {
+   "input": {
+    "rpcUrl": "http:example.org",
+    "chainId": 1
+   },
+   "output": {
+    "ok": false,
+    "errors": [
+     "RPC URL must be an http(s) URL"
+    ]
+   }
+  },
+  {
+   "input": {
+    "rpcUrl": "ws://127.0.0.1:8545",
+    "chainId": 1
+   },
+   "output": {
+    "ok": false,
+    "errors": [
+     "RPC URL must be an http(s) URL"
+    ]
+   }
+  },
+  {
+   "input": {
+    "rpcUrl": "https://rpc.example/eth",
+    "chainId": 10
+   },
+   "output": {
+    "ok": false,
+    "errors": [
+     "Unsupported chain ID: 10. Supported: 1"
+    ]
+   }
+  }
+ ],
+ "rejected": {
+  "fields": {
+   "RPC URL:": "https://rpc.ankr.com/eth",
+   "Consensus RPC:": "https://www.lightclientdata.org",
+   "Chain ID:": "1"
+  },
+  "chainId": "10",
+  "calls": [],
+  "ui": [
+   {
+    "t": 63,
+    "status": "Unsupported chain ID: 10. Supported: 1",
+    "button": "Start Helios and Get Latest Block",
+    "disabled": false,
+    "rows": []
+   }
+  ]
+ },
+ "success": {
+  "fields": {
+   "RPC URL:": "https://rpc.ankr.com/eth",
+   "Consensus RPC:": "https://www.lightclientdata.org",
+   "Chain ID:": "1"
+  },
+  "chainId": "1",
+  "calls": [
+   {
+    "t": 21,
+    "cmd": "start_helios",
+    "args": {
+     "rpcUrl": "https://rpc.ankr.com/eth",
+     "consensusRpc": "https://www.lightclientdata.org",
+     "chainId": 1
+    }
+   },
+   {
+    "t": 1522,
+    "cmd": "get_latest_block",
+    "args": {},
+    "result": "0x001000c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de00"
+   },
+   {
+    "t": 2522,
+    "cmd": "get_latest_block",
+    "args": {},
+    "result": "0x001000c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de00"
+   },
+   {
+    "t": 3523,
+    "cmd": "get_latest_block",
+    "args": {},
+    "result": "0x001000c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de00"
+   },
+   {
+    "t": 4523,
+    "cmd": "get_latest_block",
+    "args": {},
+    "result": "0x001000c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de00"
+   },
+   {
+    "t": 5523,
+    "cmd": "get_latest_block",
+    "args": {},
+    "result": "0x001001c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de00"
+   },
+   {
+    "t": 6523,
+    "cmd": "get_latest_block",
+    "args": {},
+    "result": "0x001001c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de00"
+   },
+   {
+    "t": 7524,
+    "cmd": "get_latest_block",
+    "args": {},
+    "result": "0x001001c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de00"
+   },
+   {
+    "t": 8525,
+    "cmd": "get_latest_block",
+    "args": {},
+    "result": "0x001001c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de00"
+   },
+   {
+    "t": 9525,
+    "cmd": "get_latest_block",
+    "args": {},
+    "result": "0x001002c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de00"
+   },
+   {
+    "t": 10525,
+    "cmd": "get_latest_block",
+    "args": {},
+    "result": "0x001002c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de00"
+   },
+   {
+    "t": 11525,
+    "cmd": "get_latest_block",
+    "args": {},
+    "result": "0x001002c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de00"
+   },
+   {
+    "t": 12526,
+    "cmd": "get_latest_block",
+    "args": {},
+    "result": "0x001002c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de00"
+   },
+   {
+    "t": 13526,
+    "cmd": "get_latest_block",
+    "args": {},
+    "result": "0x001003c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de00"
+   }
+  ],
+  "ui": [
+   {
+    "t": 64,
+    "status": "",
+    "button": "Starting Helios...",
+    "disabled": true,
+    "rows": []
+   },
+   {
+    "t": 1596,
+    "status": "Helios started successfully.",
+    "button": "Start Helios and Get Latest Block",
+    "disabled": false,
+    "rows": [
+     [
+      "number",
+      "0x1000"
+     ],
+     [
+      "hash",
+      "0x001000c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de00"
+     ],
+     [
+      "parentHash",
+      "0x000fffc0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de00"
+     ],
+     [
+      "timestamp",
+      "0x676b0000"
+     ],
+     [
+      "transactions",
+      "0xt1\n0xt2"
+     ],
+     [
+      "withdrawals",
+      "index\tamount\n0x1\t0x10"
+     ]
+    ]
+   },
+   {
+    "t": 5558,
+    "status": "Helios started successfully.",
+    "button": "Start Helios and Get Latest Block",
+    "disabled": false,
+    "rows": [
+     [
+      "number",
+      "0x1001"
+     ],
+     [
+      "hash",
+      "0x001001c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de00"
+     ],
+     [
+      "parentHash",
+      "0x001000c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de00"
+     ],
+     [
+      "timestamp",
+      "0x676b000c"
+     ],
+     [
+      "transactions",
+      "0xt1\n0xt2"
+     ],
+     [
+      "withdrawals",
+      "index\tamount\n0x1\t0x10"
+     ]
+    ]
+   },
+   {
+    "t": 9585,
+    "status": "Helios started successfully.",
+    "button": "Start Helios and Get Latest Block",
+    "disabled": false,
+    "rows": [
+     [
+      "number",
+      "0x1002"
+     ],
+     [
+      "hash",
+      "0x001002c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de00"
+     ],
+     [
+      "parentHash",
+      "0x001001c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de00"
+     ],
+     [
+      "timestamp",
+      "0x676b0018"
+     ],
+     [
+      "transactions",
+      "0xt1\n0xt2"
+     ],
+     [
+      "withdrawals",
+      "index\tamount\n0x1\t0x10"
+     ]
+    ]
+   },
+   {
+    "t": 13591,
+    "status": "Helios started successfully.",
+    "button": "Start Helios and Get Latest Block",
+    "disabled": false,
+    "rows": [
+     [
+      "number",
+      "0x1003"
+     ],
+     [
+      "hash",
+      "0x001003c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de00"
+     ],
+     [
+      "parentHash",
+      "0x001002c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de00"
+     ],
+     [
+      "timestamp",
+      "0x676b0024"
+     ],
+     [
+      "transactions",
+      "0xt1\n0xt2"
+     ],
+     [
+      "withdrawals",
+      "index\tamount\n0x1\t0x10"
+     ]
+    ]
+   }
+  ]
+ },
+ "outage": {
+  "fields": {
+   "RPC URL:": "https://rpc.ankr.com/eth",
+   "Consensus RPC:": "https://www.lightclientdata.org",
+   "Chain ID:": "1"
+  },
+  "chainId": "1",
+  "calls": [
+   {
+    "t": 17,
+    "cmd": "start_helios",
+    "args": {
+     "rpcUrl": "https://rpc.ankr.com/eth",
+     "consensusRpc": "https://www.lightclientdata.org",
+     "chainId": 1
+    }
+   },
+   {
+    "t": 317,
+    "cmd": "get_latest_block",
+    "args": {},
+    "result": "error"
+   },
+   {
+    "t": 1321,
+    "cmd": "get_latest_block",
+    "args": {},
+    "result": "error"
+   },
+   {
+    "t": 2321,
+    "cmd": "get_latest_block",
+    "args": {},
+    "result": "error"
+   },
+   {
+    "t": 3322,
+    "cmd": "get_latest_block",
+    "args": {},
+    "result": "error"
+   },
+   {
+    "t": 4322,
+    "cmd": "get_latest_block",
+    "args": {},
+    "result": "error"
+   },
+   {
+    "t": 5323,
+    "cmd": "get_latest_block",
+    "args": {},
+    "result": "error"
+   },
+   {
+    "t": 6323,
+    "cmd": "get_latest_block",
+    "args": {},
+    "result": "error"
+   },
+   {
+    "t": 7324,
+    "cmd": "get_latest_block",
+    "args": {},
+    "result": "error"
+   },
+   {
+    "t": 8324,
+    "cmd": "get_latest_block",
+    "args": {},
+    "result": "error"
+   },
+   {
+    "t": 9325,
+    "cmd": "get_latest_block",
+    "args": {},
+    "result": "error"
+   },
+   {
+    "t": 10326,
+    "cmd": "get_latest_block",
+    "args": {},
+    "result": "error"
+   }
+  ],
+  "ui": [
+   {
+    "t": 51,
+    "status": "",
+    "button": "Starting Helios...",
+    "disabled": true,
+    "rows": []
+   },
+   {
+    "t": 363,
+    "status": "Helios started successfully.",
+    "button": "Start Helios and Get Latest Block",
+    "disabled": false,
+    "rows": []
+   },
+   {
+    "t": 10382,
+    "status": "Polling stopped: Failed to get block 11 times in a row. Is Helios started and healthy?",
+    "button": "Start Helios and Get Latest Block",
+    "disabled": false,
+    "rows": []
+   }
+  ]
+ }
+}

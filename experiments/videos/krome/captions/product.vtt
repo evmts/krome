@@ -1,0 +1,85 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:03.792
+In this tutorial you run Krome and watch new blocks arrive.
+
+2
+00:00:03.792 --> 00:00:08.625
+The page is real. The blocks are synthetic, from a stand-in for Rust.
+
+3
+00:00:08.625 --> 00:00:12.667
+Copy the template and install it. The install took us 9 seconds.
+
+4
+00:00:12.667 --> 00:00:16.083
+Then pnpm tauri dev opens the native window.
+
+5
+00:00:16.083 --> 00:00:19.042
+The form has three inputs, already filled in.
+
+6
+00:00:19.042 --> 00:00:24.042
+They are the data source, the source to check it against, and the chain.
+
+7
+00:00:24.042 --> 00:00:27.542
+First, make it fail. Type chain ID 10 and press Start.
+
+8
+00:00:27.542 --> 00:00:31.458
+The page names the problem and sends nothing to Rust.
+
+9
+00:00:31.458 --> 00:00:34.042
+Change it back to 1 and press Start.
+
+10
+00:00:34.042 --> 00:00:36.625
+The button waits while Helios syncs.
+
+11
+00:00:36.625 --> 00:00:39.875
+Then the status line confirms it started.
+
+12
+00:00:39.875 --> 00:00:43.125
+Krome now asks for the latest block once a second.
+
+13
+00:00:43.125 --> 00:00:46.875
+The table changes only when the block hash is new.
+
+14
+00:00:46.875 --> 00:00:50.292
+How do you know it worked? First, the status says so.
+
+15
+00:00:50.292 --> 00:00:52.875
+Second, the block number climbs.
+
+16
+00:00:52.875 --> 00:00:56.750
+Third, each parent hash matches the block before it.
+
+17
+00:00:56.750 --> 00:01:00.542
+If the RPC fails, polling stops after 11 failures in a row.
+
+18
+00:01:00.542 --> 00:01:04.167
+The status says what happened and what to check.
+
+19
+00:01:04.167 --> 00:01:08.000
+Before you build on it, run the tests. All 46 passed for us.
+
+20
+00:01:08.000 --> 00:01:11.083
+The five browser tests passed too.
+
+21
+00:01:11.083 --> 00:01:17.250
+Next, rename the app and add your own RPC and project ID.

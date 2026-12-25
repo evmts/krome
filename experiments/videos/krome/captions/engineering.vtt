@@ -1,0 +1,93 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:04.125
+An RPC server can lie. How does Krome show a block you can trust?
+
+2
+00:00:04.125 --> 00:00:08.042
+Follow one press of Start through seven named pieces.
+
+3
+00:00:08.042 --> 00:00:11.542
+The page runs in a WebView. Chain access runs in Rust.
+
+4
+00:00:11.542 --> 00:00:14.125
+Only two commands cross between them.
+
+5
+00:00:14.125 --> 00:00:18.667
+In Rust, Helios checks block data against the consensus network.
+
+6
+00:00:18.667 --> 00:00:22.000
+Gate one needs a web address and a supported chain.
+
+7
+00:00:22.000 --> 00:00:25.458
+We tried four inputs on it. One was accepted.
+
+8
+00:00:25.458 --> 00:00:28.333
+RustBridge turns the form into one message.
+
+9
+00:00:28.333 --> 00:00:31.458
+This is the message the real page sent.
+
+10
+00:00:31.458 --> 00:00:34.042
+Rust checks the same things again.
+
+11
+00:00:34.042 --> 00:00:37.875
+So a compromised page cannot simply skip the check.
+
+12
+00:00:37.875 --> 00:00:40.833
+Helios starts, and Rust waits for it to sync.
+
+13
+00:00:40.833 --> 00:00:44.583
+Only then does the new client replace the old one.
+
+14
+00:00:44.583 --> 00:00:48.375
+Back in the page, the poller asks for a block every second.
+
+15
+00:00:48.375 --> 00:00:51.458
+In our run, 13 requests led to 4 table updates.
+
+16
+00:00:51.458 --> 00:00:54.625
+A repeated hash never reaches the table.
+
+17
+00:00:54.625 --> 00:00:58.208
+Each request copies a pointer, then lets go of the lock.
+
+18
+00:00:58.208 --> 00:01:02.042
+A slow network call never holds up another command.
+
+19
+00:01:02.042 --> 00:01:05.750
+If requests fail, a counter climbs. One success resets it.
+
+20
+00:01:05.750 --> 00:01:10.083
+The 11th failure in a row stops polling, with a clear error.
+
+21
+00:01:10.083 --> 00:01:13.333
+Finally, BlockTable picks a layout for each value.
+
+22
+00:01:13.333 --> 00:01:17.708
+Its column step took a median of 4.6 microseconds in our run.
+
+23
+00:01:17.708 --> 00:01:24.208
+That is the whole path, from one click to a checked block.

@@ -1,0 +1,132 @@
+{
+ "observed": "2026-12-25",
+ "head": "50e6a1b4fa163474fb68e8fdb20d05450c40379e",
+ "head_date": "2026-12-18",
+ "commits": 43,
+ "commit_dates": [
+  "2025-02-14",
+  "2025-02-14",
+  "2025-02-14",
+  "2025-02-14",
+  "2025-02-15",
+  "2025-02-15",
+  "2025-02-15",
+  "2025-02-15",
+  "2025-02-15",
+  "2025-02-15",
+  "2025-02-15",
+  "2025-02-15",
+  "2025-02-18",
+  "2025-02-19",
+  "2025-02-19",
+  "2025-02-19",
+  "2025-02-19",
+  "2025-02-19",
+  "2025-02-19",
+  "2025-02-19",
+  "2025-02-19",
+  "2025-02-19",
+  "2025-02-19",
+  "2025-02-19",
+  "2025-02-21",
+  "2025-02-21",
+  "2025-02-21",
+  "2025-02-21",
+  "2025-03-05",
+  "2025-03-13",
+  "2025-04-01",
+  "2026-11-24",
+  "2026-11-24",
+  "2026-11-28",
+  "2026-12-05",
+  "2026-12-05",
+  "2026-12-05",
+  "2026-12-06",
+  "2026-12-16",
+  "2026-12-17",
+  "2026-12-18",
+  "2026-12-18",
+  "2026-12-18"
+ ],
+ "commits_by_month": {
+  "2025-02": 28,
+  "2025-03": 2,
+  "2025-04": 1,
+  "2026-11": 3,
+  "2026-12": 9
+ },
+ "longest_gap": {
+  "days": 602,
+  "from": "2025-04-01",
+  "to": "2026-11-24"
+ },
+ "test_files": {
+  "before_gap": 1,
+  "head": 11
+ },
+ "commits_per_author_name": [
+  29,
+  8,
+  4,
+  1,
+  1
+ ],
+ "pull_refs": 5,
+ "pull_refs_contained_in_main": 5,
+ "tags": 0,
+ "npm": [
+  {
+   "name": "krome",
+   "description": "Modern chrome extension development with ESM",
+   "repository": "https://github.com/kromejs/krome",
+   "first_published": "2021-03-16",
+   "versions": 2,
+   "latest": "0.2.0",
+   "latest_published": "2021-03-22"
+  },
+  {
+   "name": "create-tauri-app",
+   "description": "Rapidly scaffold out a new tauri app project.",
+   "repository": "git+https://github.com/tauri-apps/create-tauri-app.git",
+   "first_published": "2020-08-15",
+   "versions": 147,
+   "latest": "4.7.5",
+   "latest_published": "2026-10-09"
+  },
+  {
+   "name": "create-eth",
+   "description": "Create a Scaffold-ETH-2 app",
+   "repository": "git+https://github.com/scaffold-eth/scaffold-eth-2.git",
+   "first_published": "2023-07-07",
+   "versions": 134,
+   "latest": "3.0.2",
+   "latest_published": "2026-12-24"
+  },
+  {
+   "name": "create-wagmi",
+   "description": "Create Wagmi apps with one command",
+   "repository": "git+https://github.com/wevm/wagmi.git",
+   "first_published": "2022-10-10",
+   "versions": 101,
+   "latest": "2.0.19",
+   "latest_published": "2025-12-23"
+  },
+  {
+   "name": "tevm",
+   "description": "A typesafe Ethereum Virtual Machine (EVM) toolkit written in TypeScript",
+   "repository": "git+https://github.com/evmts/tevm-monorepo.git",
+   "first_published": "2024-01-17",
+   "versions": 125,
+   "latest": "1.0.0-next.149",
+   "latest_published": "2025-10-06"
+  }
+ ],
+ "unavailable": [
+  "GitHub stars",
+  "GitHub forks",
+  "open issues",
+  "copies made with degit",
+  "apps built with Krome",
+  "hosted CI status"
+ ]
+}
