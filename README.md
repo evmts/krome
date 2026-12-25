@@ -41,7 +41,7 @@ What sets Krome apart is its uncompromising focus on both user experience and de
 
 ## Requirements
 
-- [Node.js](https://nodejs.org) 22.13 or later and [pnpm](https://pnpm.io) 11 (`corepack enable` picks the pinned version)
+- [Node.js](https://nodejs.org) 22.17 or later and [pnpm](https://pnpm.io) 12 (`corepack enable` picks the pinned version)
 - [Rust](https://www.rust-lang.org/tools/install) stable and the [Tauri system dependencies](https://v2.tauri.app/start/prerequisites/)
 - [Foundry](https://getfoundry.sh) for `contracts/` (optional)
 - For iOS development: [Xcode](https://developer.apple.com/xcode/) 15+ ([guide](./ios.md))

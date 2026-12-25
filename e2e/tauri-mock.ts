@@ -3,6 +3,8 @@ import type { Page } from "@playwright/test";
 export interface MockOptions {
   /** Error string start_helios rejects with, if any. */
   startError?: string;
+  /** Per-call errors for successive start_helios calls; null succeeds. */
+  startErrors?: Array<string | null>;
   /** Hashes returned by successive get_latest_block calls; the last one repeats. */
   hashes?: string[];
 }
@@ -16,6 +18,7 @@ export async function mockTauri(page: Page, options: MockOptions = {}) {
   await page.addInitScript((opts: MockOptions) => {
     const calls: Array<{ cmd: string; args: unknown }> = [];
     let polls = 0;
+    let starts = 0;
     const hashes = opts.hashes ?? ["0xaaa"];
     (window as any).__invokes = calls;
     (window as any).__TAURI_INTERNALS__ = {
@@ -23,7 +26,8 @@ export async function mockTauri(page: Page, options: MockOptions = {}) {
       invoke: async (cmd: string, args: unknown) => {
         calls.push({ cmd, args });
         if (cmd === "start_helios") {
-          if (opts.startError) throw opts.startError;
+          const error = opts.startErrors?.[starts++] ?? opts.startError;
+          if (error) throw error;
           return null;
         }
         if (cmd === "get_latest_block") {

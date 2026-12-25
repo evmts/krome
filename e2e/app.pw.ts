@@ -49,6 +49,45 @@ test("shows the Rust error when Helios fails to start", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Start Helios and Get Latest Block" })).toBeEnabled();
 });
 
+test("restarts while the head is unchanged", async ({ page }) => {
+  await mockTauri(page, { hashes: ["0xaaa"] });
+  await page.goto("/");
+  const button = page.getByRole("button", { name: "Start Helios and Get Latest Block" });
+  await button.click();
+  await expect(page.getByRole("row", { name: /hash 0xaaa/ })).toBeVisible();
+
+  await page.getByLabel("RPC URL:").fill("https://other.example/eth");
+  await button.click();
+  await expect
+    .poll(async () => (await invokes(page)).filter((c) => c.cmd === "start_helios").map((c) => c.args.rpcUrl))
+    .toEqual(["https://rpc.ankr.com/eth", "https://other.example/eth"]);
+});
+
+test("invalid input does not stop the running poll", async ({ page }) => {
+  await mockTauri(page, { hashes: ["0xaaa", "0xbbb", "0xccc"] });
+  await page.goto("/");
+  const button = page.getByRole("button", { name: "Start Helios and Get Latest Block" });
+  await button.click();
+  await expect(page.getByRole("row", { name: /hash 0xaaa/ })).toBeVisible();
+
+  await page.getByLabel("Chain ID:").fill("10");
+  await button.click();
+  await expect(page.getByTestId("status")).toHaveText("Unsupported chain ID: 10. Supported: 1");
+  await expect(page.getByRole("row", { name: /hash 0xccc/ })).toBeVisible();
+});
+
+test("a failed restart keeps following the previous client", async ({ page }) => {
+  await mockTauri(page, { hashes: ["0xaaa", "0xbbb", "0xccc"], startErrors: [null, "Failed to build client"] });
+  await page.goto("/");
+  const button = page.getByRole("button", { name: "Start Helios and Get Latest Block" });
+  await button.click();
+  await expect(page.getByRole("row", { name: /hash 0xaaa/ })).toBeVisible();
+
+  await button.click();
+  await expect(page.getByTestId("status")).toHaveText("Error starting Helios: Failed to build client");
+  await expect(page.getByRole("row", { name: /hash 0xccc/ })).toBeVisible();
+});
+
 test("long hashes and status feedback fit a phone viewport", async ({ page }) => {
   const hash = "0x" + "ab".repeat(32);
   await page.setViewportSize({ width: 320, height: 680 });

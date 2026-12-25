@@ -49,6 +49,14 @@ test('viem deploys Tevm-compiled BankV1 and it accepts deposits', async () => {
   expect(await pub.getBalance({ address })).toBe(parseEther('1'))
 })
 
+test('pnpm contracts:deploy deploys BankV1', async () => {
+  const { stdout } = await promisify(execFile)('pnpm', ['contracts:deploy'], {
+    env: { ...process.env, RPC_URL: RPC, PRIVATE_KEY: KEY },
+  })
+  const address = stdout.match(/BankV1 deployed at (0x[0-9a-fA-F]{40})/)?.[1]
+  expect(await pub.getCode({ address: address as `0x${string}` })).toMatch(/^0x[0-9a-f]{100,}$/)
+})
+
 test('forge script deploys BankV1', async () => {
   const { stdout } = await promisify(execFile)(
     FORGE,

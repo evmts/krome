@@ -39,16 +39,19 @@ export function formatPrimitive(value: unknown): string {
 
 /** Pretty-prints an object/array cell without throwing on bigints or cycles. */
 export function formatObject(value: unknown): string {
-  const seen = new WeakSet<object>();
+  // Objects on the path from the root to the current item.
+  const ancestors: unknown[] = [];
   try {
     return (
       JSON.stringify(
         value,
-        (_key, item: unknown) => {
+        function (this: unknown, _key, item: unknown) {
           if (typeof item === "bigint") return item.toString();
           if (typeof item === "object" && item !== null) {
-            if (seen.has(item)) return "[Circular]";
-            seen.add(item);
+            // `this` holds `item`, so anything after it belongs to a finished branch.
+            while (ancestors.length > 0 && ancestors.at(-1) !== this) ancestors.pop();
+            if (ancestors.includes(item)) return "[Circular]";
+            ancestors.push(item);
           }
           return item;
         },

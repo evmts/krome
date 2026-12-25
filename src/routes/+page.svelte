@@ -5,11 +5,9 @@
   import BlockTable from "../components/BlockTable.svelte";
   import ReactWrapper from "../react/ReactWrapper.svelte";
   import { RainbowKitButton } from "../react/RainbowKitWrapper";
-  import { getDefaultConfig } from "@rainbow-me/rainbowkit";
-  import { mainnet, optimism, base } from "wagmi/chains";
+  import { createWagmiConfig } from "../react/wagmi-config";
   import { createElement } from "react";
   import { QueryClient } from "@tanstack/react-query";
-  import { http } from "viem";
 
   // WalletConnect Cloud project ID. Replace it with your own for production:
   // https://cloud.reown.com
@@ -24,30 +22,30 @@
     loading: false,
   });
 
-  const wagmiConfig = getDefaultConfig({
-    appName: "Krome",
+  const wagmiConfig = createWagmiConfig({
     projectId: WALLETCONNECT_PROJECT_ID,
-    chains: [mainnet, optimism, base],
-    ssr: false,
-    appDescription: "A svelte/tauri based framework",
-    transports: {
-      [mainnet.id]: http(appState.rpcUrl),
-    },
+    mainnetRpcUrl: appState.rpcUrl,
   });
   // RainbowKit/wagmi are React libraries and need React Query's client.
   const reactQueryClient = new QueryClient();
 
   const rustBridge = RustBridge.getInstance();
 
-  let blockIterator: AsyncGenerator<Block, void, unknown> | null = null;
+  let polling: AbortController | undefined;
+  let destroyed = false;
+
+  async function pollBlocks(signal: AbortSignal) {
+    try {
+      for await (const block of rustBridge.getLatestBlock({ signal })) {
+        appState.latestBlock = block;
+      }
+    } catch (e) {
+      appState.statusMsg = "Polling stopped: " + (e as Error).message;
+    }
+  }
 
   async function onsubmit(event: Event) {
     event.preventDefault();
-
-    if (blockIterator) {
-      await blockIterator.return();
-      blockIterator = null;
-    }
 
     const validation = validateHeliosParams({
       rpcUrl: appState.rpcUrl,
@@ -72,22 +70,17 @@
       appState.loading = false;
     }
 
-    const iterator = rustBridge.getLatestBlock();
-    blockIterator = iterator;
-
-    (async () => {
-      try {
-        for await (const block of iterator) {
-          appState.latestBlock = block;
-        }
-      } catch (e) {
-        appState.statusMsg = "Polling stopped: " + (e as Error).message;
-      }
-    })();
+    if (destroyed) return;
+    // Rust keeps the previous client running until the new one has synced, so
+    // the previous poll only stops here, not on invalid input or a failed start.
+    polling?.abort();
+    polling = new AbortController();
+    void pollBlocks(polling.signal);
   }
 
   onDestroy(() => {
-    blockIterator?.return();
+    destroyed = true;
+    polling?.abort();
   });
 </script>
 

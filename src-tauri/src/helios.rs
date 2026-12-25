@@ -1,12 +1,18 @@
 //! Tauri commands that run a Helios light client and expose verified chain data
 //! to the frontend. The JS side lives in src/lib/rust-bridge.ts.
 
+use std::future::{poll_fn, Future};
 use std::path::PathBuf;
+use std::pin::pin;
 use std::sync::{Arc, Mutex};
+use std::task::Poll;
+use std::time::Duration;
 
 use serde_json::Value;
+use tauri::async_runtime::TokioRuntime;
 use tauri::{AppHandle, Manager, State};
 
+use helios::core::time::{interval_at, Instant};
 use helios::core::types::BlockTag;
 use helios::ethereum::config::networks::Network;
 use helios::ethereum::database::FileDB;
@@ -15,15 +21,55 @@ use helios::ethereum::{EthereumClient, EthereumClientBuilder};
 /// Consensus RPC used when the frontend does not pass one.
 pub const DEFAULT_CONSENSUS_RPC: &str = "https://www.lightclientdata.org";
 
+/// How long `start_helios` waits for the first sync. Generous because a first
+/// run verifies months of sync committee updates; it exists so an RPC that
+/// stalls or never serves blocks ends in an error instead of a hang.
+const SYNC_TIMEOUT: Duration = Duration::from_secs(300);
+
 type Client = EthereumClient<FileDB>;
+
+/// Runs a client's background tasks. Helios spawns tasks that neither
+/// `Client::shutdown` nor dropping the client stops (its block-tracking task
+/// busy-loops once the consensus task exits), so each client gets a runtime
+/// that takes its tasks down with it.
+struct HeliosRuntime(Option<TokioRuntime>);
+
+impl HeliosRuntime {
+    fn new() -> Result<Self, String> {
+        TokioRuntime::new()
+            .map(|runtime| Self(Some(runtime)))
+            .map_err(|e| format!("Failed to create Helios runtime: {e}"))
+    }
+
+    /// Calls `f` so that any task it spawns belongs to this runtime.
+    fn scope<T>(&self, f: impl FnOnce() -> T) -> T {
+        let _guard = self.0.as_ref().map(|runtime| runtime.enter());
+        f()
+    }
+}
+
+impl Drop for HeliosRuntime {
+    fn drop(&mut self) {
+        // Dropping a runtime directly panics inside async code; this does not.
+        if let Some(runtime) = self.0.take() {
+            runtime.shutdown_background();
+        }
+    }
+}
+
+/// A Helios client together with the runtime its background tasks run on.
+pub struct RunningClient {
+    client: Client,
+    _runtime: HeliosRuntime,
+}
 
 /// The running Helios client, if any. Commands clone the `Arc` so requests do
 /// not hold the lock across `.await` and never race each other for the client.
 #[derive(Default)]
-pub struct HeliosState(pub Mutex<Option<Arc<Client>>>);
+pub struct HeliosState(pub Mutex<Option<Arc<RunningClient>>>);
 
 impl HeliosState {
-    fn get(&self) -> Result<Arc<Client>, String> {
+    fn get(&self) -> Result<Arc<RunningClient>, String> {
         self.0
             .lock()
             .map_err(|_| "Helios state lock poisoned".to_string())?
@@ -31,7 +77,10 @@ impl HeliosState {
             .ok_or_else(|| "Client not started".to_string())
     }
 
-    fn replace(&self, client: Option<Arc<Client>>) -> Result<Option<Arc<Client>>, String> {
+    fn replace(
+        &self,
+        client: Option<Arc<RunningClient>>,
+    ) -> Result<Option<Arc<RunningClient>>, String> {
         let mut guard = self
             .0
             .lock()
@@ -86,6 +135,48 @@ pub fn data_dir(app_data_dir: PathBuf, network: Network) -> PathBuf {
         .join(format!("{network:?}").to_lowercase())
 }
 
+/// Resolves to `None` if `future` is still pending after `limit`.
+async fn with_timeout<F: Future>(limit: Duration, future: F) -> Option<F::Output> {
+    let mut future = pin!(future);
+    let mut deadline = interval_at(Instant::now() + limit, limit);
+    poll_fn(|cx| match future.as_mut().poll(cx) {
+        Poll::Ready(output) => Poll::Ready(Some(output)),
+        Poll::Pending => deadline.poll_tick(cx).map(|_| None),
+    })
+    .await
+}
+
+/// Builds a client and waits for its first sync. On error, everything the
+/// attempt spawned is stopped.
+async fn launch(
+    builder: EthereumClientBuilder,
+    sync_timeout: Duration,
+) -> Result<RunningClient, String> {
+    let runtime = HeliosRuntime::new()?;
+    let client = runtime
+        .scope(|| builder.build())
+        .map_err(|e| format!("Failed to build client: {e:?}"))?;
+    let mut running = RunningClient {
+        client,
+        _runtime: runtime,
+    };
+
+    running
+        .client
+        .start()
+        .await
+        .map_err(|e| format!("Failed to start client: {e:?}"))?;
+    with_timeout(sync_timeout, running.client.wait_synced())
+        .await
+        .ok_or_else(|| {
+            format!(
+                "Helios did not sync within {} seconds. Check the consensus RPC and the system clock.",
+                sync_timeout.as_secs()
+            )
+        })?;
+    Ok(running)
+}
+
 #[tauri::command]
 pub async fn start_helios(
     state: State<'_, HeliosState>,
@@ -102,31 +193,26 @@ pub async fn start_helios(
         .app_data_dir()
         .map_err(|e| format!("Failed to resolve app data dir: {e}"))?;
 
-    let mut client: Client = EthereumClientBuilder::new()
+    let builder = EthereumClientBuilder::new()
         .network(network)
         .execution_rpc(&execution_rpc)
         .consensus_rpc(&consensus_rpc)
-        .data_dir(data_dir(app_data_dir, network))
-        .build()
-        .map_err(|e| format!("Failed to build client: {e:?}"))?;
+        .data_dir(data_dir(app_data_dir, network));
+    let running = launch(builder, SYNC_TIMEOUT).await?;
 
-    client
-        .start()
-        .await
-        .map_err(|e| format!("Failed to start client: {e:?}"))?;
-    client.wait_synced().await;
-
-    // Swap in the new client, then stop the old one outside the lock.
-    if let Some(previous) = state.replace(Some(Arc::new(client)))? {
-        previous.shutdown().await;
+    // Swap in the new client, then stop the old one outside the lock. Its
+    // runtime goes away with the last command still reading from it.
+    if let Some(previous) = state.replace(Some(Arc::new(running)))? {
+        previous.client.shutdown().await;
     }
     Ok(())
 }
 
 #[tauri::command]
 pub async fn get_latest_block(state: State<'_, HeliosState>) -> Result<Value, String> {
-    let client = state.get()?;
-    let block = client
+    let running = state.get()?;
+    let block = running
+        .client
         .get_block_by_number(BlockTag::Latest, false)
         .await
         .map_err(|e| format!("Failed to get block: {e:?}"))?;
@@ -209,6 +295,62 @@ mod tests {
         let state = HeliosState::default();
         assert_eq!(state.get().err().as_deref(), Some("Client not started"));
         assert!(state.replace(None).unwrap().is_none());
+    }
+
+    #[test]
+    fn with_timeout_bounds_a_pending_future() {
+        tauri::async_runtime::block_on(async {
+            let limit = Duration::from_millis(20);
+            let pending = std::future::pending::<()>();
+            assert_eq!(with_timeout(limit, pending).await, None);
+            assert_eq!(with_timeout(limit, async { 7 }).await, Some(7));
+        });
+    }
+
+    #[test]
+    fn dropping_a_helios_runtime_in_async_code_stops_its_tasks() {
+        let alive = Arc::new(());
+        let held = alive.clone();
+        tauri::async_runtime::block_on(async move {
+            let runtime = HeliosRuntime::new().unwrap();
+            runtime.0.as_ref().unwrap().spawn(async move {
+                let _held = held;
+                std::future::pending::<()>().await;
+            });
+        });
+        let deadline = std::time::Instant::now() + Duration::from_secs(10);
+        while Arc::strong_count(&alive) > 1 {
+            assert!(std::time::Instant::now() < deadline, "task still alive");
+            std::thread::sleep(Duration::from_millis(5));
+        }
+    }
+
+    /// A consensus RPC that accepts connections but never answers must fail the
+    /// start, and the abandoned sync must not keep running.
+    #[test]
+    fn stalled_consensus_rpc_fails_the_start_and_stops_syncing() {
+        let server = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://{}", server.local_addr().unwrap());
+        let connection = std::thread::spawn(move || {
+            let (mut stream, _) = server.accept().unwrap();
+            stream
+                .set_read_timeout(Some(Duration::from_secs(20)))
+                .unwrap();
+            // Reads the request, then waits for the client to hang up.
+            std::io::copy(&mut stream, &mut std::io::sink())
+        });
+
+        let builder = EthereumClientBuilder::new()
+            .network(Network::Mainnet)
+            .execution_rpc(&url)
+            .consensus_rpc(&url)
+            .data_dir(std::env::temp_dir().join("krome-stalled-consensus-rpc"));
+        let result = tauri::async_runtime::block_on(launch(builder, Duration::from_secs(3)));
+
+        let error = result.err().expect("start must fail");
+        assert!(error.contains("did not sync within 3 seconds"), "{error}");
+        let hung_up = connection.join().unwrap();
+        assert!(hung_up.is_ok(), "sync still connected: {hung_up:?}");
     }
 
     #[test]

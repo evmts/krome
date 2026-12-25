@@ -29,11 +29,14 @@ WebView renders a Svelte 5 single-page app. They talk over Tauri IPC.
 
 1. The form calls `validateHeliosParams`. Invalid input never reaches Rust.
 2. `RustBridge.start` invokes `start_helios`. Rust maps the chain ID to a Helios
-   network, builds the client, and waits for it to sync. A previous client is
-   shut down after the new one is in place.
+   network, builds the client, and waits up to 5 minutes for it to sync. A
+   previous client keeps serving blocks until then, so a failed start changes
+   nothing. Each client runs on its own Tokio runtime, which is dropped with it:
+   Helios leaves background tasks running after `shutdown`.
 3. `RustBridge.getLatestBlock` returns `pollLatestBlock`, an async generator that
    calls `get_latest_block` every second, yields only when the head hash changes,
-   and throws after more than 10 consecutive failures.
+   and throws after more than 10 consecutive failures. The page aborts the
+   previous poll's `signal` once a new client is running.
 4. `BlockTable` renders each field according to `classifyValue`.
 
 Helios verifies execution data against the consensus light client, so the

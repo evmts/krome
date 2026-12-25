@@ -41,6 +41,11 @@ This section maps the attack surface so a reviewer can start in the right place.
 7. **Dev keys.** Deploy scripts default to Anvil's well-known first key. Never
    use it outside a local node.
 
+8. **Helios exits the process when its first sync fails.** An unreachable
+   consensus RPC, or one that no longer serves the starting checkpoint, makes the
+   pinned Helios revision call `process::exit(1)`, which closes the app instead of
+   returning an error from `start_helios`. This needs a fix in Helios.
+
 ### Dependency hygiene
 
 - `pnpm-workspace.yaml` allows install scripts only for `esbuild`.

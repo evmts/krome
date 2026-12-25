@@ -12,20 +12,21 @@
 import { BankV1 } from './BankV1.s.sol'
 import { createWalletClient, createPublicClient, http, type Hex } from 'viem'
 import { privateKeyToAccount } from 'viem/accounts'
-import { foundry } from 'viem/chains'
 
 const ANVIL_KEY_0 = '0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80'
 
 export async function deployBankV1(rpcUrl: string, privateKey: Hex) {
   const transport = http(rpcUrl)
   const account = privateKeyToAccount(privateKey)
-  const wallet = createWalletClient({ account, chain: foundry, transport })
-  const pub = createPublicClient({ chain: foundry, transport })
+  const wallet = createWalletClient({ account, transport })
+  const pub = createPublicClient({ transport })
 
   // `deploy()` returns `{ abi, bytecode, args }`, the shape viem expects.
-  const hash = await wallet.deployContract(BankV1.deploy())
+  // `chain: null` signs for whichever chain `rpcUrl` serves.
+  const hash = await wallet.deployContract({ ...BankV1.deploy(), chain: null })
   const receipt = await pub.waitForTransactionReceipt({ hash })
-  if (!receipt.contractAddress) throw new Error(`Deployment failed: ${hash}`)
+  // Reverted creations still report the address they would have used.
+  if (receipt.status !== 'success' || !receipt.contractAddress) throw new Error(`Deployment failed: ${hash}`)
   return receipt.contractAddress
 }
 
