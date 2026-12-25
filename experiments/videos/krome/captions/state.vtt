@@ -1,0 +1,93 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:03.542
+Krome is a starter template for native blockchain apps.
+
+2
+00:00:03.542 --> 00:00:07.333
+Its main branch went quiet for 602 days, then work resumed.
+
+3
+00:00:07.333 --> 00:00:10.750
+This is where it stands on 25 December 2026.
+
+4
+00:00:10.750 --> 00:00:14.250
+You copy it, rename it, and build your own app on top.
+
+5
+00:00:14.250 --> 00:00:17.750
+Tauri supplies the window. Svelte draws the interface.
+
+6
+00:00:17.750 --> 00:00:22.208
+Helios checks chain data. Tevm runs contracts on your machine.
+
+7
+00:00:22.208 --> 00:00:26.042
+31 of its 43 commits landed between February and April 2025.
+
+8
+00:00:26.042 --> 00:00:30.125
+Work resumed on 24 November 2026, with 12 commits since.
+
+9
+00:00:30.125 --> 00:00:34.125
+The return was mostly hardening: tests, input checks and fixes.
+
+10
+00:00:34.125 --> 00:00:37.000
+Test and benchmark files grew from 1 to 11.
+
+11
+00:00:37.000 --> 00:00:41.083
+We ran the unit and interface tests. All of them passed.
+
+12
+00:00:41.083 --> 00:00:45.125
+Five author names appear on main. One made 29 of the 43 commits.
+
+13
+00:00:45.125 --> 00:00:49.167
+Five pull request refs exist, and all five are in main.
+
+14
+00:00:49.167 --> 00:00:52.417
+How many people use it? We found no public figure.
+
+15
+00:00:52.417 --> 00:00:56.458
+The template is copied with degit, which leaves no public count.
+
+16
+00:00:56.458 --> 00:01:00.833
+On npm, the name krome is an unrelated Chrome extension tool.
+
+17
+00:01:00.833 --> 00:01:04.500
+Nearby starters are older and publish versioned releases.
+
+18
+00:01:04.500 --> 00:01:08.042
+One covers native shells, the others Ethereum web apps.
+
+19
+00:01:08.042 --> 00:01:12.750
+Our reading: Krome stands out by putting a light client in the app.
+
+20
+00:01:12.750 --> 00:01:16.333
+The project's own notes list work to do before you ship.
+
+21
+00:01:16.333 --> 00:01:20.792
+The built-in light client also supports only Ethereum mainnet.
+
+22
+00:01:20.792 --> 00:01:24.667
+So: recently hardened, still small, and adoption is unproven.
+
+23
+00:01:24.667 --> 00:01:29.833
+Treat it as a starting point, and close those gaps first.
