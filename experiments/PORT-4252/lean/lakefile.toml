@@ -1,0 +1,13 @@
+name = "Live"
+defaultTargets = ["Live", "liveModel"]
+[leanOptions]
+warningAsError = true
+# Reuses the maintained proofs, so this model cannot silently diverge from them.
+[[require]]
+name = "Krome"
+path = "../../../verify/lean"
+[[lean_lib]]
+name = "Live"
+[[lean_exe]]
+name = "liveModel"
+root = "Main"
