@@ -1,0 +1,15 @@
+{
+  "name": "krome-examples",
+  "private": true,
+  "description": "Recipes for apps built from the Krome template",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "create-app": "node setup.mjs",
+    "demo": "node demo.mjs",
+    "smoke": "node smoke.mjs"
+  }
+}
