@@ -111,7 +111,7 @@ Tauri specific files
 |---|---|---|
 | Polling and startup decision models | `cd verify/lean && lake build` | 2 proof modules built with warnings treated as errors |
 | Pinned SMT models | `python3 verify/smt/run_smt_suite.py` | 3 satisfiable witness queries and 3 unsatisfiable counterexample queries |
-| Unit and property tests | `KROME_FUZZ_RUNS=20000 pnpm test` | 46 tests passed, including 20,000 generated RPC vectors |
+| Unit and property tests | `KROME_FUZZ_RUNS=20000 pnpm test` | 54 tests passed, including 20,000 generated RPC vectors |
 | Differential polling | `bash scripts/verify-formal.sh` | 3,280 successful-fetch traces matched the executable Lean model |
 | Native safety inventory | `python3 scripts/check-safety-audit.py` | 7 reviewed files, zero digest drift |
 | Column extraction | `node bench/columns.mjs` (Node 26) | 1,000 warm samples per implementation, exact column-order parity. Production median 6.61 µs, p95 38.64 µs, p99 176.36 µs, IQR 5.43 µs in one 4-vCPU run. |
