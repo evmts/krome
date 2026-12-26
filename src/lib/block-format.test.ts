@@ -75,3 +75,9 @@ describe("formatObject", () => {
     );
   });
 });
+
+test("columnsOf includes only own enumerable keys", () => {
+  const row = { __proto__: { inherited: 1 }, visible: 2 };
+  Object.defineProperty(row, "hidden", { value: 3 });
+  expect(columnsOf([row])).toEqual(["visible"]);
+});
