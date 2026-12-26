@@ -21,6 +21,8 @@ export interface PollOptions<T extends { hash: string }> {
   maxConsecutiveFailures?: number;
   /** Called with every fetch error that does not end the poll. */
   onError?: (error: unknown) => void;
+  /** Ends the poll without yielding again once the current fetch or sleep settles. */
+  signal?: AbortSignal;
 }
 
 export const DEFAULT_POLL_INTERVAL_MS = 1000;
@@ -33,7 +35,8 @@ const defaultSleep = (ms: number) =>
  * Polls `fetchBlock` forever and yields each block whose hash differs from the
  * previously yielded block. A successful fetch resets the failure counter.
  * Throws after more than `maxConsecutiveFailures` failures in a row.
- * Stop polling by calling `return()` on the generator.
+ * Stop polling by aborting `signal`. `return()` also works, but it queues behind
+ * a pending `next()`, so it does not settle until the head changes.
  */
 export async function* pollLatestBlock<T extends { hash: string }>(
   options: PollOptions<T>,
@@ -44,20 +47,23 @@ export async function* pollLatestBlock<T extends { hash: string }>(
     intervalMs = DEFAULT_POLL_INTERVAL_MS,
     maxConsecutiveFailures = DEFAULT_MAX_CONSECUTIVE_FAILURES,
     onError = (error) => console.error("Failed to get latest block:", error),
+    signal,
   } = options;
 
   let lastHash: string | undefined;
   let failures = 0;
 
-  while (true) {
+  while (!signal?.aborted) {
     try {
       const block = await fetchBlock();
+      if (signal?.aborted) return;
       failures = 0;
       if (block.hash !== lastHash) {
         lastHash = block.hash;
         yield block;
       }
     } catch (error) {
+      if (signal?.aborted) return;
       failures++;
       if (failures > maxConsecutiveFailures) {
         throw new Error(

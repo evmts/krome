@@ -65,6 +65,12 @@ describe("formatObject", () => {
     expect(JSON.parse(formatObject(self))).toEqual({ name: "loop", self: "[Circular]" });
   });
 
+  test("prints an object referenced twice both times", () => {
+    const shared = { address: "0x1", nested: { value: 1 } };
+    const value = { from: shared, list: [shared, { to: shared }] };
+    expect(JSON.parse(formatObject(value))).toEqual(value);
+  });
+
   test("round-trips arbitrary JSON values without throwing (property)", async () => {
     await fc.assert(
       fc.property(fc.jsonValue(), (v) => {

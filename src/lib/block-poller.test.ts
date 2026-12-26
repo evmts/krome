@@ -67,4 +67,36 @@ describe("pollLatestBlock", () => {
     expect(await gen.next()).toEqual({ done: true, value: undefined });
     expect(fetchBlock).toHaveBeenCalledTimes(1);
   });
+
+  test("aborting ends a poll whose head never changes", async () => {
+    const abort = new AbortController();
+    const fetchBlock = vi.fn(async () => block("a"));
+    const sleep = async () => {
+      if (fetchBlock.mock.calls.length === 3) abort.abort();
+    };
+    const gen = pollLatestBlock({ fetchBlock, sleep, signal: abort.signal });
+    expect((await gen.next()).value?.hash).toBe("a");
+    expect(await gen.next()).toEqual({ done: true, value: undefined });
+    expect(fetchBlock).toHaveBeenCalledTimes(3);
+  });
+
+  test.each([
+    ["result", async () => block("b")],
+    ["failure", async () => Promise.reject(new Error("rpc down"))],
+  ])("drops a fetch %s that arrives after an abort", async (_name, settle) => {
+    const abort = new AbortController();
+    const onError = vi.fn();
+    const gen = pollLatestBlock({
+      fetchBlock: () => {
+        abort.abort();
+        return settle();
+      },
+      sleep: noSleep,
+      maxConsecutiveFailures: 0,
+      onError,
+      signal: abort.signal,
+    });
+    expect(await gen.next()).toEqual({ done: true, value: undefined });
+    expect(onError).not.toHaveBeenCalled();
+  });
 });

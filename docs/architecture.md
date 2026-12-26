@@ -17,8 +17,8 @@ WebView renders a Svelte 5 single-page app. They talk over Tauri IPC.
 ┌───────────────────────────────▼──────────── Rust (src-tauri) ─────────────────┐
 │ lib.rs   registers commands and HeliosState                                    │
 │ helios.rs                                                                      │
-│   start_helios     build + sync a Helios client, swap it into HeliosState      │
-│   get_latest_block clone Arc<client>, fetch verified latest block              │
+│   start_helios     check execution RPC, sync a client, swap into HeliosState   │
+│   get_latest_block clone Arc<client>, read verified latest block               │
 │   checkpoints      <app data dir>/helios/<network>                             │
 └───────────────────────────────┬───────────────────────────────────────────────┘
                                 │ HTTPS
@@ -29,11 +29,21 @@ WebView renders a Svelte 5 single-page app. They talk over Tauri IPC.
 
 1. The form calls `validateHeliosParams`. Invalid input never reaches Rust.
 2. `RustBridge.start` invokes `start_helios`. Rust maps the chain ID to a Helios
-   network, builds the client, and waits for it to sync. A previous client is
-   shut down after the new one is in place.
+   network and gives the execution RPC 15 seconds to return the same chain ID
+   (`eth_chainId`). Helios syncs without that endpoint, so nothing else would
+   report a dead one. The check does not show that the endpoint supports every
+   method Helios may need later, such as `eth_getProof`. Rust then builds the
+   client and waits up to 5 minutes for it to sync. A previous client keeps
+   serving blocks if validation, startup or the sync deadline returns an error.
+   The pinned Helios release can [exit the process](../SECURITY.md) when
+   initial consensus sync fails. Each client runs on its own Tokio runtime.
+   Dropping that runtime stops tasks that Helios leaves running after `shutdown`.
 3. `RustBridge.getLatestBlock` returns `pollLatestBlock`, an async generator that
    calls `get_latest_block` every second, yields only when the head hash changes,
-   and throws after more than 10 consecutive failures.
+   and throws after more than 10 consecutive failures. The page aborts the
+   previous poll's `signal` once a new client is running. Blocks come from the
+   head Helios synced from the consensus RPC, so a working poll says nothing
+   about the execution RPC.
 4. `BlockTable` renders each field according to `classifyValue`.
 
 Helios verifies execution data against the consensus light client, so the

@@ -32,7 +32,7 @@ export class RustBridge {
 
   /** Yields the latest block every time the head hash changes. */
   getLatestBlock(
-    options: { intervalMs?: number; sleep?: (ms: number) => Promise<void> } = {},
+    options: { intervalMs?: number; sleep?: (ms: number) => Promise<void>; signal?: AbortSignal } = {},
   ): AsyncGenerator<Block, void, unknown> {
     return pollLatestBlock({ fetchBlock: () => this.getBlock(), ...options });
   }

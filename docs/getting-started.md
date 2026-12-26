@@ -29,6 +29,12 @@ pnpm dev            # browser only; Tauri commands are unavailable
 pnpm tauri build    # release bundle in src-tauri/target/release/bundle
 ```
 
+The starter uses PublicNode's shared Ethereum mainnet endpoint
+(`https://ethereum-rpc.publicnode.com`) for the initial Helios form and wallet
+transport. It requires no API key for the startup chain check. For your own
+deployment, set `appState.rpcUrl` in `src/routes/+page.svelte` to a provider
+you trust. Changing the form at runtime applies to the next Helios start.
+
 Mobile projects are generated, not committed. Set your `identifier` first, then:
 
 ```bash
@@ -73,5 +79,6 @@ forge script contracts/script/DeployBankV1.s.sol \
   --rpc-url http://127.0.0.1:8545 --broadcast            # Foundry
 ```
 
-Both default to Anvil's first dev key. Set `RPC_URL` and `PRIVATE_KEY` for other
-networks, and never commit real keys.
+Both default to Anvil's first dev key. For other networks, set `RPC_URL` and
+`PRIVATE_KEY` for `pnpm contracts:deploy`, or `--rpc-url` and `PRIVATE_KEY` for
+`forge script`. Never commit real keys.

@@ -5,6 +5,9 @@ import { vitePluginTevm as tevm } from "tevm/bundler/vite-plugin";
 // The Tevm plugin compiles `.sol` imports in contracts/*.spec.ts.
 export default defineConfig({
   plugins: [tevm()],
+  // `pnpm contracts:deploy` runs through vite-node, which cannot load modules
+  // from Vite's dependency optimizer.
+  optimizeDeps: { noDiscovery: true, include: [] },
   test: {
     include: ["src/**/*.test.ts", "contracts/**/*.spec.ts"],
     benchmark: { include: ["src/**/*.bench.ts", "contracts/**/*.bench.ts"] },

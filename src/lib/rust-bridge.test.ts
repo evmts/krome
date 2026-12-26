@@ -25,6 +25,13 @@ describe("RustBridge", () => {
     expect(invoke).toHaveBeenCalledWith("get_latest_block");
   });
 
+  test("getLatestBlock forwards the abort signal", async () => {
+    const invoke = vi.fn();
+    const gen = new RustBridge(invoke as never).getLatestBlock({ signal: AbortSignal.abort() });
+    expect(await gen.next()).toEqual({ done: true, value: undefined });
+    expect(invoke).not.toHaveBeenCalled();
+  });
+
   test("getInstance returns a singleton", () => {
     expect(RustBridge.getInstance()).toBe(RustBridge.getInstance());
   });
