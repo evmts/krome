@@ -2,7 +2,8 @@
 
 ## Create an app
 
-Krome is a template. Copy it, then make it yours.
+Krome is a template. Use Node.js 24.x and pnpm 12.30.1. If upgrading an
+existing checkout, switch to Node.js 24 and run `pnpm install --frozen-lockfile`.
 
 ```bash
 npx degit evmts/krome my-app   # copy without git history
@@ -73,5 +74,11 @@ forge script contracts/script/DeployBankV1.s.sol \
   --rpc-url http://127.0.0.1:8545 --broadcast            # Foundry
 ```
 
-Both default to Anvil's first dev key. Set `RPC_URL` and `PRIVATE_KEY` for other
-networks, and never commit real keys.
+Both examples use Anvil's first development account. The pnpm command defaults
+to Foundry (chain 31337) and checks the endpoint's chain ID before sending.
+For another network, set `CHAIN_ID` to its decimal ID from `viem/chains` and
+provide both `RPC_URL` and `PRIVATE_KEY` in the environment. For a custom
+chain, pass its viem `Chain` as the third argument to `deployBankV1`.
+Only a successful receipt with a contract address prints `BankV1 deployed at …`.
+If the chain IDs differ, correct the endpoint or the selected chain before
+retrying. Never commit real keys.

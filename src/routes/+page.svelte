@@ -1,15 +1,15 @@
 <script lang="ts">
   import { onDestroy } from "svelte";
   import { RustBridge, type Block } from "../lib/rust-bridge.js";
-  import { DEFAULT_CONSENSUS_RPC, validateHeliosParams } from "../lib/helios-config.js";
+  import { DEFAULT_CONSENSUS_RPC } from "../lib/helios-config.js";
+  import { createHeliosSession } from "../lib/helios-session.js";
   import BlockTable from "../components/BlockTable.svelte";
   import ReactWrapper from "../react/ReactWrapper.svelte";
   import { RainbowKitButton } from "../react/RainbowKitWrapper";
   import { getDefaultConfig } from "@rainbow-me/rainbowkit";
-  import { mainnet, optimism, base } from "wagmi/chains";
+  import { walletNetworks } from "../lib/wallet-networks.js";
   import { createElement } from "react";
   import { QueryClient } from "@tanstack/react-query";
-  import { http } from "viem";
 
   // WalletConnect Cloud project ID. Replace it with your own for production:
   // https://cloud.reown.com
@@ -27,68 +27,24 @@
   const wagmiConfig = getDefaultConfig({
     appName: "Krome",
     projectId: WALLETCONNECT_PROJECT_ID,
-    chains: [mainnet, optimism, base],
+    ...walletNetworks,
     ssr: false,
     appDescription: "A svelte/tauri based framework",
-    transports: {
-      [mainnet.id]: http(appState.rpcUrl),
-    },
   });
   // RainbowKit/wagmi are React libraries and need React Query's client.
   const reactQueryClient = new QueryClient();
 
-  const rustBridge = RustBridge.getInstance();
+  const session = createHeliosSession(RustBridge.getInstance(), appState);
+  onDestroy(session.destroy);
 
-  let blockIterator: AsyncGenerator<Block, void, unknown> | null = null;
-
-  async function onsubmit(event: Event) {
+  function onsubmit(event: Event) {
     event.preventDefault();
-
-    if (blockIterator) {
-      await blockIterator.return();
-      blockIterator = null;
-    }
-
-    const validation = validateHeliosParams({
+    void session.start({
       rpcUrl: appState.rpcUrl,
       consensusRpc: appState.consensusRpc,
       chainId: Number(appState.chainId),
     });
-    if (!validation.ok) {
-      appState.statusMsg = validation.errors.join(". ");
-      return;
-    }
-
-    appState.loading = true;
-    appState.statusMsg = "";
-
-    try {
-      await rustBridge.start(validation.params);
-      appState.statusMsg = "Helios started successfully.";
-    } catch (e) {
-      appState.statusMsg = "Error starting Helios: " + e;
-      return;
-    } finally {
-      appState.loading = false;
-    }
-
-    const iterator = rustBridge.getLatestBlock();
-    blockIterator = iterator;
-
-    (async () => {
-      try {
-        for await (const block of iterator) {
-          appState.latestBlock = block;
-        }
-      } catch (e) {
-        appState.statusMsg = "Polling stopped: " + (e as Error).message;
-      }
-    })();
   }
-
-  onDestroy(() => {
-    blockIterator?.return();
-  });
 </script>
 
 <main class="container">

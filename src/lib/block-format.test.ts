@@ -59,6 +59,23 @@ describe("formatObject", () => {
     });
   });
 
+  test("preserves shared bigint objects across siblings and repeated array entries", () => {
+    const child = { amount: 10n };
+    const formatted = { amount: "10" };
+    expect(JSON.parse(formatObject({ first: child, second: child, rows: [child, child] }))).toEqual({
+      first: formatted, second: formatted, rows: [formatted, formatted],
+    });
+  });
+
+  test("marks only the back edge of each indirect cycle", () => {
+    const root: Record<string, unknown> = {};
+    const child = { parent: root };
+    root.items = [child, child];
+    expect(JSON.parse(formatObject(root))).toEqual({
+      items: [{ parent: "[Circular]" }, { parent: "[Circular]" }],
+    });
+  });
+
   test("handles circular references without throwing", () => {
     const self: Record<string, unknown> = { name: "loop" };
     self.self = self;

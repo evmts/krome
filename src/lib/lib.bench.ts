@@ -1,6 +1,6 @@
 import { bench, describe } from "vitest";
 import { classifyValue, columnsOf } from "./block-format.js";
-import { pollLatestBlock } from "./block-poller.js";
+import { pollWorkload } from "../../bench/poll.js";
 import { validateHeliosParams } from "./helios-config.js";
 
 const withdrawals = Array.from({ length: 16 }, (_, i) => ({
@@ -27,11 +27,6 @@ describe("helios-config", () => {
 
 describe("block-poller", () => {
   bench("poll 1000 fetches with 50% duplicate heads", async () => {
-    let i = 0;
-    const gen = pollLatestBlock({
-      fetchBlock: async () => ({ hash: String(i++ >> 1) }),
-      sleep: () => Promise.resolve(),
-    });
-    for await (const _ of gen) if (i >= 1000) break;
+    await pollWorkload();
   });
 });

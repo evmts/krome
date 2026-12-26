@@ -6,7 +6,7 @@ import { vitePluginTevm as tevm } from "tevm/bundler/vite-plugin";
 export default defineConfig({
   plugins: [tevm()],
   test: {
-    include: ["src/**/*.test.ts", "contracts/**/*.spec.ts"],
+    include: ["src/**/*.test.ts", "contracts/**/*.spec.ts", "e2e/**/*.test.ts"],
     benchmark: { include: ["src/**/*.bench.ts", "contracts/**/*.bench.ts"] },
   },
 });

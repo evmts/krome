@@ -6,11 +6,11 @@
     "verify/smt/proofs/bridge.smt2": "99338c533cfb0eb21d32efcc3a787c7d032d31890fb2e657939a197ab5401f2b"
   },
   "format.smt2": {
-    "src/lib/block-format.ts": "f0fd3e5257619c524c61f5729a4cc2882f329f8583f1e360ead88448407b472f",
+    "src/lib/block-format.ts": "dce19206821ec305436a862c68724e619e0272c6f6da80c2ee885223c0ae574a",
     "verify/smt/proofs/format.smt2": "55e819de853520f3c43df244d5b499b6607454592b7d7a1d0d4eb347260b0607"
   },
   "poll.smt2": {
-    "src/lib/block-poller.ts": "fc3c91a9454b0bd046c36847f0f5b2e159b11e4c1d37ba1a67d8c425d7f1ff23",
+    "src/lib/block-poller.ts": "82279e3079ae061257bfb52082d43e7f14ac3c83db233cd3ea6786a358dbb7e7",
     "verify/smt/proofs/poll.smt2": "50dae92ed4e799a262ee6037ad88aea346875bf4d7d4ff7cf0567284ef4d3d0e"
   }
 }

@@ -18,7 +18,7 @@
     "test:e2e:contracts": "vitest run -c vitest.e2e.config.ts",
     "contracts:build": "forge build",
     "contracts:test": "forge test",
-    "contracts:deploy": "KROME_DEPLOY=1 vite-node -c vitest.config.ts contracts/deploy.ts",
+    "contracts:deploy": "vite-node -c vitest.config.ts contracts/deploy-cli.ts",
     "tauri": "tauri"
   },
   "license": "MIT",
@@ -54,6 +54,6 @@
   },
   "packageManager": "pnpm@12.30.1",
   "engines": {
-    "node": ">=22.13"
+    "node": "^24.0.0"
   }
 }

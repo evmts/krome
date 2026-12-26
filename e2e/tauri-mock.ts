@@ -3,7 +3,7 @@ import type { Page } from "@playwright/test";
 export interface MockOptions {
   /** Error string start_helios rejects with, if any. */
   startError?: string;
-  /** Hashes returned by successive get_latest_block calls; the last one repeats. */
+  /** Each head repeats until the test explicitly calls advanceHead. */
   hashes?: string[];
 }
 
@@ -15,8 +15,12 @@ export interface MockOptions {
 export async function mockTauri(page: Page, options: MockOptions = {}) {
   await page.addInitScript((opts: MockOptions) => {
     const calls: Array<{ cmd: string; args: unknown }> = [];
-    let polls = 0;
+    let head = 0;
     const hashes = opts.hashes ?? ["0xaaa"];
+    (window as any).__advanceHead = () => {
+      if (head + 1 >= hashes.length) throw new Error("No more mock heads");
+      head++;
+    };
     (window as any).__invokes = calls;
     (window as any).__TAURI_INTERNALS__ = {
       transformCallback: () => 0,
@@ -27,10 +31,9 @@ export async function mockTauri(page: Page, options: MockOptions = {}) {
           return null;
         }
         if (cmd === "get_latest_block") {
-          const hash = hashes[Math.min(polls++, hashes.length - 1)];
           return {
-            number: `0x${(100 + polls).toString(16)}`,
-            hash,
+            number: `0x${(101 + head).toString(16)}`,
+            hash: hashes[head],
             parentHash: "0x000",
             timestamp: "0x6750",
             transactions: ["0xt1", "0xt2"],
@@ -45,3 +48,5 @@ export async function mockTauri(page: Page, options: MockOptions = {}) {
 
 export const invokes = (page: Page) =>
   page.evaluate(() => (window as any).__invokes as Array<{ cmd: string; args: any }>);
+
+export const advanceHead = (page: Page) => page.evaluate(() => (window as any).__advanceHead());

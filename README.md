@@ -41,7 +41,7 @@ What sets Krome apart is its uncompromising focus on both user experience and de
 
 ## Requirements
 
-- [Node.js](https://nodejs.org) 22.13 or later and [pnpm](https://pnpm.io) 11 (`corepack enable` picks the pinned version)
+- [Node.js](https://nodejs.org) 24.x and [pnpm](https://pnpm.io) 12.30.1 (`corepack enable` picks the pinned version)
 - [Rust](https://www.rust-lang.org/tools/install) stable and the [Tauri system dependencies](https://v2.tauri.app/start/prerequisites/)
 - [Foundry](https://getfoundry.sh) for `contracts/` (optional)
 - For iOS development: [Xcode](https://developer.apple.com/xcode/) 15+ ([guide](./ios.md))
@@ -81,7 +81,7 @@ See [docs/getting-started.md](./docs/getting-started.md) for details and the [ta
 | `pnpm test:e2e` | Playwright UI tests against the production build (Tauri IPC mocked) |
 | `pnpm test:e2e:contracts` | Deploys to a real Anvil node with viem and `forge script` |
 | `pnpm contracts:test` | Foundry unit and fuzz tests |
-| `pnpm contracts:deploy` | Deploy `BankV1` with viem (`RPC_URL`, `PRIVATE_KEY`) |
+| `pnpm contracts:deploy` | Deploy `BankV1` with viem (`CHAIN_ID`, `RPC_URL`, `PRIVATE_KEY`) |
 | `cd src-tauri && cargo test` | Rust unit and property tests |
 
 See [docs/testing.md](./docs/testing.md) for what each layer covers.
@@ -114,7 +114,7 @@ Tauri specific files
 | Unit and property tests | `KROME_FUZZ_RUNS=20000 pnpm test` | 46 tests passed, including 20,000 generated RPC vectors |
 | Differential polling | `bash scripts/verify-formal.sh` | 3,280 successful-fetch traces matched the executable Lean model |
 | Native safety inventory | `python3 scripts/check-safety-audit.py` | 7 reviewed files, zero digest drift |
-| Column extraction | `node bench/columns.mjs` (Node 26) | 1,000 warm samples per implementation, exact column-order parity. Production median 6.61 µs, p95 38.64 µs, p99 176.36 µs, IQR 5.43 µs in one 4-vCPU run. |
+| Column extraction | `node bench/columns.mjs` | Original Node 26 run with 1,000 warm samples per implementation and exact column-order parity. Production median 6.61 µs, p95 38.64 µs, p99 176.36 µs, IQR 5.43 µs in one 4-vCPU run. |
 
 The SMT models describe decisions after URL parsing, the polling failure threshold, and classification of dense JSON arrays. The [safety audit](SAFETY.md) records native boundary assumptions. Run `bash scripts/verify-formal.sh` for mutation detection and the executable Lean polling oracle.
 

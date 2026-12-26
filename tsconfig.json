@@ -15,6 +15,6 @@
     "moduleResolution": "bundler",
     "types": ["$app/types", "vite/client", "node"]
   },
-  "include": ["src", "test", "tests", "*", "contracts"],
+  "include": ["src", "test", "tests", "*", "contracts", "e2e"],
   "exclude": ["src/service-worker"]
 }

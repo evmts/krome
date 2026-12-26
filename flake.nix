@@ -19,7 +19,7 @@
     in {
       devShells.default = pkgs.mkShell {
         buildInputs = [
-          pkgs.nodejs_22
+          pkgs.nodejs_24
           pkgs.pnpm
           pkgs.rustup
           # forge, cast, anvil, chisel for contracts/ (see foundry.toml)

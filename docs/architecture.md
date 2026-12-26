@@ -27,14 +27,22 @@ WebView renders a Svelte 5 single-page app. They talk over Tauri IPC.
 
 ## Data flow: showing the latest block
 
-1. The form calls `validateHeliosParams`. Invalid input never reaches Rust.
+1. The page creates one `createHeliosSession` controller. It validates input
+   before invoking Rust and ignores submissions while a start is in progress.
 2. `RustBridge.start` invokes `start_helios`. Rust maps the chain ID to a Helios
    network, builds the client, and waits for it to sync. A previous client is
-   shut down after the new one is in place.
+   shut down after the new one is in place. Invalid input and failed starts
+   leave the previous poll running.
 3. `RustBridge.getLatestBlock` returns `pollLatestBlock`, an async generator that
    calls `get_latest_block` every second, yields only when the head hash changes,
-   and throws after more than 10 consecutive failures.
+   and throws after more than 10 consecutive failures. A successful restart
+   clears the previous head and cancels its iterator. Destroying the page
+   also cancels the iterator and prevents pending starts from creating one.
+   Cancellation wakes pending reads and timers. Native IPC can still complete.
 4. `BlockTable` renders each field according to `classifyValue`.
+
+Wallet reads use separate transports for Ethereum, Optimism and Base.
+Editing the Helios form leaves these transports unchanged.
 
 Helios verifies execution data against the consensus light client, so the
 execution RPC does not need to be trusted for the data Helios proves.

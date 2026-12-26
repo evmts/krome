@@ -23,6 +23,33 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+describe("pollLatestBlock cancellation", () => {
+  test("return wakes a pending next after repeated identical heads and clears the timer", async () => {
+    vi.useFakeTimers();
+    const fetchBlock = vi.fn(async () => ({ hash: "a" }));
+    const gen = pollLatestBlock({ fetchBlock });
+    expect((await gen.next()).value).toEqual({ hash: "a" });
+    const pending = gen.next();
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(fetchBlock).toHaveBeenCalledTimes(4);
+    await gen.return();
+    expect(await pending).toEqual({ done: true, value: undefined });
+    expect(vi.getTimerCount()).toBe(0);
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(fetchBlock).toHaveBeenCalledTimes(4);
+  });
+
+  test("return interrupts a custom sleep that never resolves", async () => {
+    const fetchBlock = vi.fn(async () => ({ hash: "a" }));
+    const gen = pollLatestBlock({ fetchBlock, sleep: () => new Promise<void>(() => {}) });
+    await gen.next();
+    const pending = gen.next();
+    await gen.return();
+    expect((await pending).done).toBe(true);
+    expect(fetchBlock).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe("pollLatestBlock failure budget", () => {
   test("an unchanged head still counts as a healthy poll and resets the budget", async () => {
     // Slots are 12s apart, so most successful polls return the head already seen.

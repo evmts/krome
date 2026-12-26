@@ -1,5 +1,6 @@
 import { describe, expect, test, vi } from "vitest";
 import { pollLatestBlock } from "./block-poller.js";
+import { pollWorkload } from "../../bench/poll.js";
 
 const block = (hash: string) => ({ hash });
 const noSleep = () => Promise.resolve();
@@ -25,6 +26,10 @@ async function take<T>(gen: AsyncGenerator<T>, n: number): Promise<T[]> {
 }
 
 describe("pollLatestBlock", () => {
+  test("the benchmark counts the final suppressed duplicate", async () => {
+    expect(await pollWorkload()).toEqual({ fetches: 1000, emitted: 500 });
+  });
+
   test("yields only when the head hash changes", async () => {
     const fetchBlock = scripted(["a", "a", "b", "b", "b", "c"]);
     const gen = pollLatestBlock({ fetchBlock, sleep: noSleep });

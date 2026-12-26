@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { invokes, mockTauri } from "./tauri-mock";
+import { advanceHead, invokes, mockTauri } from "./tauri-mock";
 
 test("renders the Helios form with defaults", async ({ page }) => {
   await mockTauri(page);
@@ -17,9 +17,12 @@ test("starts Helios and renders new blocks as the head changes", async ({ page }
 
   await expect(page.getByTestId("status")).toHaveText("Helios started successfully.");
   const table = page.getByTestId("block-table");
+  // Even after multiple polls, the first head must still be observable.
+  await expect.poll(async () => (await invokes(page)).filter(c => c.cmd === "get_latest_block").length)
+    .toBeGreaterThanOrEqual(3);
   await expect(table.getByRole("row", { name: /hash 0xaaa/ })).toBeVisible();
   await expect(table.getByText("0xt2")).toBeVisible();
-  // Polling runs every second; the second head replaces the first.
+  await advanceHead(page);
   await expect(table.getByRole("row", { name: /hash 0xbbb/ })).toBeVisible({ timeout: 5_000 });
 
   const start = (await invokes(page)).find((c) => c.cmd === "start_helios");
@@ -28,6 +31,25 @@ test("starts Helios and renders new blocks as the head changes", async ({ page }
     consensusRpc: "https://www.lightclientdata.org",
     chainId: 1,
   });
+});
+
+test("a duplicate submit replaces an unchanged session only once", async ({ page }) => {
+  await mockTauri(page);
+  await page.goto("/");
+  await page.getByRole("button", { name: "Start Helios and Get Latest Block" }).click();
+  await expect(page.getByRole("row", { name: /hash 0xaaa/ })).toBeVisible();
+  await page.locator("form").evaluate((form) => {
+    if (!(form instanceof HTMLFormElement)) throw new Error("Expected the Helios form");
+    form.requestSubmit();
+    form.requestSubmit();
+  });
+  await expect.poll(async () => (await invokes(page)).filter(c => c.cmd === "start_helios").length)
+    .toBe(2);
+  await expect(page.getByRole("button", { name: "Start Helios and Get Latest Block" })).toBeEnabled();
+  const calls = await invokes(page);
+  expect(calls.filter(c => c.cmd === "start_helios")).toHaveLength(2);
+  expect(calls.slice(calls.findLastIndex(c => c.cmd === "start_helios") + 1)
+    .some(c => c.cmd === "get_latest_block")).toBe(true);
 });
 
 test("rejects unsupported chain IDs without calling Rust", async ({ page }) => {
