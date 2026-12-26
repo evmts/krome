@@ -15,4 +15,9 @@ theorem accepted_chain (chain : Nat) (e : Bool) (c : Option Bool)
   · simp [startAllowed, good] at ok
 
 example : startAllowed 1 (endpoint true true true) none = true := rfl
+
+theorem explicit_consensus_false_denies_start (chain : Nat) (execution : Bool) :
+    startAllowed chain execution (some false) = false := by
+  simp [startAllowed]
+
 end Krome.Config
