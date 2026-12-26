@@ -29,6 +29,12 @@ pnpm dev            # browser only; Tauri commands are unavailable
 pnpm tauri build    # release bundle in src-tauri/target/release/bundle
 ```
 
+The starter uses PublicNode's shared Ethereum mainnet endpoint
+(`https://ethereum-rpc.publicnode.com`) for the initial Helios form and wallet
+transport. It requires no API key for the startup chain check. For your own
+deployment, set `appState.rpcUrl` in `src/routes/+page.svelte` to a provider
+you trust. Changing the form at runtime applies to the next Helios start.
+
 Mobile projects are generated, not committed. Set your `identifier` first, then:
 
 ```bash

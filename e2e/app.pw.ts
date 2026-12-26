@@ -5,7 +5,7 @@ test("renders the Helios form with defaults", async ({ page }) => {
   await mockTauri(page);
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Helios with Svelte Runes" })).toBeVisible();
-  await expect(page.getByLabel("RPC URL:")).toHaveValue("https://rpc.ankr.com/eth");
+  await expect(page.getByLabel("RPC URL:")).toHaveValue("https://ethereum-rpc.publicnode.com");
   await expect(page.getByLabel("Chain ID:")).toHaveValue("1");
   await expect(page.getByRole("button", { name: "Start Helios and Get Latest Block" })).toBeEnabled();
 });
@@ -24,7 +24,7 @@ test("starts Helios and renders new blocks as the head changes", async ({ page }
 
   const start = (await invokes(page)).find((c) => c.cmd === "start_helios");
   expect(start?.args).toEqual({
-    rpcUrl: "https://rpc.ankr.com/eth",
+    rpcUrl: "https://ethereum-rpc.publicnode.com",
     consensusRpc: "https://www.lightclientdata.org",
     chainId: 1,
   });
@@ -60,7 +60,7 @@ test("restarts while the head is unchanged", async ({ page }) => {
   await button.click();
   await expect
     .poll(async () => (await invokes(page)).filter((c) => c.cmd === "start_helios").map((c) => c.args.rpcUrl))
-    .toEqual(["https://rpc.ankr.com/eth", "https://other.example/eth"]);
+    .toEqual(["https://ethereum-rpc.publicnode.com", "https://other.example/eth"]);
 });
 
 test("invalid input does not stop the running poll", async ({ page }) => {

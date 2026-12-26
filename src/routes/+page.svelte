@@ -14,7 +14,7 @@
   const WALLETCONNECT_PROJECT_ID = "898f836c53a18d0661340823973f0cb4";
 
   const appState = $state({
-    rpcUrl: "https://rpc.ankr.com/eth",
+    rpcUrl: "https://ethereum-rpc.publicnode.com",
     consensusRpc: DEFAULT_CONSENSUS_RPC,
     chainId: 1,
     statusMsg: "",
