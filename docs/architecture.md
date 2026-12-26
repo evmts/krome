@@ -34,9 +34,10 @@ WebView renders a Svelte 5 single-page app. They talk over Tauri IPC.
    report a dead one. The check does not show that the endpoint supports every
    method Helios may need later, such as `eth_getProof`. Rust then builds the
    client and waits up to 5 minutes for it to sync. A previous client keeps
-   serving blocks until then, so a failed start changes nothing. Each client runs
-   on its own Tokio runtime, which is dropped with it: Helios leaves background
-   tasks running after `shutdown`.
+   serving blocks if validation, startup or the sync deadline returns an error.
+   The pinned Helios release can [exit the process](../SECURITY.md) when
+   initial consensus sync fails. Each client runs on its own Tokio runtime.
+   Dropping that runtime stops tasks that Helios leaves running after `shutdown`.
 3. `RustBridge.getLatestBlock` returns `pollLatestBlock`, an async generator that
    calls `get_latest_block` every second, yields only when the head hash changes,
    and throws after more than 10 consecutive failures. The page aborts the
