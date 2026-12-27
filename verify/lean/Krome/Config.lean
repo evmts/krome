@@ -5,6 +5,11 @@ def endpoint (parsed http authority : Bool) := parsed && http && authority
 def startAllowed (chain : Nat) (execution : Bool) (consensus : Option Bool) :=
   decide (chain = 1) && execution && consensus.getD true
 
+theorem endpoint_iff (parsed http authority : Bool) :
+    endpoint parsed http authority = true ↔
+      parsed = true ∧ http = true ∧ authority = true := by
+  simp [endpoint, and_assoc]
+
 theorem rejects_missing_authority (p h : Bool) : endpoint p h false = false := by
   simp [endpoint]
 
