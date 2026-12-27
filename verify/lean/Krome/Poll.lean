@@ -9,6 +9,11 @@ theorem duplicate_suppressed (previous : Option String) (head : String) :
 
 theorem first_emitted (head : String) : (observe none head).2 = true := by simp [observe]
 
+/-- The last successful observation alone determines whether the next head is emitted. -/
+theorem emitted_after_observation (previous : Option String) (last head : String) :
+    (observe (observe previous last).1 head).2 = decide (head ≠ last) := by
+  simp [observe, ne_comm]
+
 def terminal (priorFailures budget : Nat) : Bool := decide (priorFailures + 1 > budget)
 
 theorem budget_exact (priorFailures budget : Nat) :

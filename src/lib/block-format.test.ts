@@ -29,11 +29,12 @@ describe("columnsOf", () => {
     expect(columnsOf([{ a: 1, b: 2 }, { b: 3, c: 4 }])).toEqual(["a", "b", "c"]);
   });
 
-  test("covers every key of every row with no duplicates (property)", async () => {
+  test("lists every key once in first-seen order (property)", async () => {
     await fc.assert(
       fc.property(fc.array(fc.dictionary(fc.string(), fc.integer())), (rows) => {
-        const cols = columnsOf(rows);
-        return new Set(cols).size === cols.length && rows.every((r) => Object.keys(r).every((k) => cols.includes(k)));
+        const keys = rows.flatMap((row) => Object.keys(row));
+        const firstOccurrences = keys.filter((key, index) => keys.indexOf(key) === index);
+        expect(columnsOf(rows)).toEqual(firstOccurrences);
       }),
     );
   });
