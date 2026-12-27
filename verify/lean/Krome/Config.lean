@@ -14,6 +14,12 @@ theorem accepted_chain (chain : Nat) (e : Bool) (c : Option Bool)
   · exact good
   · simp [startAllowed, good] at ok
 
+/-- Characterizes every input accepted by the startup predicate. -/
+theorem startAllowed_iff (chain : Nat) (execution : Bool) (consensus : Option Bool) :
+    startAllowed chain execution consensus = true ↔
+      chain = 1 ∧ execution = true ∧ (consensus = none ∨ consensus = some true) := by
+  cases consensus <;> simp [startAllowed, and_assoc]
+
 example : startAllowed 1 (endpoint true true true) none = true := rfl
 
 theorem explicit_consensus_false_denies_start (chain : Nat) (execution : Bool) :

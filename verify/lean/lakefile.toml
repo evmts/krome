@@ -7,3 +7,6 @@ name = "Krome"
 [[lean_exe]]
 name = "pollOracle"
 root = "Oracle"
+[[lean_exe]]
+name = "configOracle"
+root = "ConfigOracle"

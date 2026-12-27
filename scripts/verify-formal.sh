@@ -17,6 +17,7 @@ if python3 "$scratch/verify/smt/run_smt_suite.py" --check; then
 fi
 cd verify/lean
 lake build
-lake build pollOracle
+lake build pollOracle configOracle
 cd ../..
 node --experimental-strip-types verify/poll-oracle.mjs
+node --experimental-strip-types verify/config-oracle.mjs
