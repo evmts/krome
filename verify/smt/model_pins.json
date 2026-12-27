@@ -10,7 +10,7 @@
     "verify/smt/proofs/format.smt2": "55e819de853520f3c43df244d5b499b6607454592b7d7a1d0d4eb347260b0607"
   },
   "poll.smt2": {
-    "src/lib/block-poller.ts": "5299ab0a5f9368eda77c56328e02526d11368dcbc15fb6a4c4948fe102414698",
+    "src/lib/block-poller.ts": "d84a4b2068e0edbfcd532565e5f6a540eaa8ebb8a50cd69619fcbd510f22047f",
     "verify/smt/proofs/poll.smt2": "50dae92ed4e799a262ee6037ad88aea346875bf4d7d4ff7cf0567284ef4d3d0e"
   }
 }

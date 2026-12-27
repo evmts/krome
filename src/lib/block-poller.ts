@@ -74,6 +74,8 @@ export async function* pollLatestBlock<T extends { hash: string }>(
       onError(error);
     }
 
+    // A consumer can abort while handling a yielded head or in onError.
+    if (signal?.aborted) return;
     await sleep(intervalMs);
   }
 }

@@ -59,6 +59,30 @@ describe("pollLatestBlock", () => {
     await expect(gen.next()).rejects.toThrow(/4 times in a row/);
   });
 
+  test("an abort while a head is yielded skips the next sleep", async () => {
+    const abort = new AbortController();
+    const fetchBlock = scripted(["a"]);
+    const sleep = vi.fn(noSleep);
+    const gen = pollLatestBlock({ fetchBlock, sleep, signal: abort.signal });
+    expect(await gen.next()).toEqual({ done: false, value: block("a") });
+    abort.abort();
+    expect(await gen.next()).toEqual({ done: true, value: undefined });
+    expect(sleep).not.toHaveBeenCalled();
+    expect(fetchBlock).toHaveBeenCalledTimes(1);
+  });
+
+  test("an abort in onError skips the retry delay", async () => {
+    const abort = new AbortController();
+    const fetchBlock = scripted([new Error("rpc down")]);
+    const sleep = vi.fn(noSleep);
+    const gen = pollLatestBlock({
+      fetchBlock, sleep, signal: abort.signal, onError: () => abort.abort(),
+    });
+    expect(await gen.next()).toEqual({ done: true, value: undefined });
+    expect(sleep).not.toHaveBeenCalled();
+    expect(fetchBlock).toHaveBeenCalledTimes(1);
+  });
+
   test("return() stops polling", async () => {
     const fetchBlock = scripted(["a", "b", "c"]);
     const gen = pollLatestBlock({ fetchBlock, sleep: noSleep });
