@@ -27,4 +27,48 @@ theorem terminal_mono (priorFailures extra budget : Nat)
   rw [budget_exact] at h ⊢
   omega
 
+/-- Emissions on the successful observations of a poll, including reorgs. -/
+def changes : Option String → List String → List String
+  | _, [] => []
+  | previous, h :: t =>
+    let obs := observe previous h
+    if obs.2 then h :: changes obs.1 t else changes obs.1 t
+
+theorem duplicate_in_trace (p : Option String) (h : String) (xs : List String) :
+    changes p (h :: h :: xs) = changes p (h :: xs) := by
+  simp [changes, observe]
+
+theorem changed_then_restored (a b : String) (xs : List String) (hne : a ≠ b) :
+    changes (some a) (b :: a :: xs) = b :: a :: changes (some a) xs := by
+  simp [changes, observe, hne, Ne.symm hne]
+
+theorem output_length (p : Option String) (xs : List String) :
+    (changes p xs).length ≤ xs.length := by
+  induction xs generalizing p with
+  | nil => simp [changes]
+  | cons h t ih =>
+    have bound := ih (some h)
+    by_cases same : p = some h
+    · subst p
+      simp [changes, observe]
+      omega
+    · simpa [changes, observe, same] using bound
+
+/-- Deduplicating again at the UI boundary preserves the same stream. -/
+theorem replay (p : Option String) (xs : List String) :
+    changes p (changes p xs) = changes p xs := by
+  induction xs generalizing p with
+  | nil => rfl
+  | cons h t ih =>
+    by_cases same : p = some h
+    · subst p
+      simp [changes, observe, ih]
+    · simp [changes, observe, same, ih]
+
+/-- Retrying against a larger limit never makes a previously recoverable error terminal. -/
+theorem extend_budget (prior budget extra : Nat) (retry : terminal prior budget = false) :
+    terminal prior (budget + extra) = false := by
+  simp only [terminal, decide_eq_false_iff_not] at *
+  omega
+
 end Krome.Poll
