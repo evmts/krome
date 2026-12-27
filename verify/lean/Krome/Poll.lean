@@ -21,4 +21,10 @@ theorem budget_exact (priorFailures budget : Nat) :
   simp only [terminal, decide_eq_true_eq]
   omega
 
+theorem terminal_mono (priorFailures extra budget : Nat)
+    (h : terminal priorFailures budget = true) :
+    terminal (priorFailures + extra) budget = true := by
+  rw [budget_exact] at h ⊢
+  omega
+
 end Krome.Poll

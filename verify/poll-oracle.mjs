@@ -30,3 +30,44 @@ for (const [index, trace] of traces.entries()) {
   assert.equal(actual, expected[index], trace);
 }
 console.log(`Lean/TypeScript poll traces matched: ${traces.length}`);
+
+// Replace the third head with a failed fetch. Compare the order of callbacks,
+// emitted heads, sleeps and termination, including success on a duplicate.
+const retries = traces.map(t => t.replaceAll("c", "!"));
+for (const budget of [0, 1, 2, 3]) {
+  const rows = execFileSync("verify/lean/.lake/build/bin/pollOracle",
+    ["--budget", String(budget), ...retries], { encoding: "utf8" }).slice(0, -1).split("\n");
+  assert.equal(rows.length, retries.length);
+  for (const [index, trace] of retries.entries()) {
+    const controller = new AbortController();
+    const failed = new Error("fetch failed");
+    let pos = 0;
+    let events = "";
+    const poll = pollLatestBlock({
+      signal: controller.signal,
+      maxConsecutiveFailures: budget,
+      fetchBlock: async () => {
+        if (pos === trace.length) {
+          controller.abort();
+          return { hash: "end" };
+        }
+        const hash = trace[pos++];
+        if (hash === "!") throw failed;
+        return { hash };
+      },
+      onError: error => {
+        assert.equal(error, failed);
+        events += "!";
+      },
+      sleep: async () => { events += "."; },
+    });
+    try {
+      for await (const block of poll) events += block.hash;
+    } catch (error) {
+      assert.equal(error.cause, failed);
+      events += "X";
+    }
+    assert.equal(events, rows[index], JSON.stringify({ budget, trace }));
+  }
+}
+console.log(`Lean/TypeScript retry traces matched: ${4 * retries.length}`);
