@@ -6,7 +6,7 @@
   "scripts": {
     "prepare": "svelte-kit sync || echo ''",
     "dev": "vite dev",
-    "build": "vite build",
+    "build": "vite build && node --experimental-vm-modules bench/frontend.mjs",
     "preview": "vite preview",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
     "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
