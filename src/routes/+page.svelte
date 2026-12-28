@@ -74,6 +74,7 @@
     // Rust keeps the previous client running until the new one has synced, so
     // the previous poll only stops here, not on invalid input or a failed start.
     polling?.abort();
+    appState.latestBlock = null;
     polling = new AbortController();
     void pollBlocks(polling.signal);
   }

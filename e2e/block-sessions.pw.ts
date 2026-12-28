@@ -75,6 +75,8 @@ test("retry after an initial sync error only polls the successful session", asyn
 // pending sync only once the previous UI state has actually been observed.
 type Host = Window & {
   finishSync: () => void;
+  nextRead?: Promise<void>;
+  releaseRead?: () => void;
   polls: number;
   head: Record<string, unknown>;
 };
@@ -94,6 +96,7 @@ async function openSession(page: Page, fields: Record<string, unknown>, pending 
           }
           if (cmd !== "get_latest_block") throw new Error(cmd);
           host.polls++;
+          await host.nextRead;
           return { ...host.head };
         },
       },
@@ -103,6 +106,21 @@ async function openSession(page: Page, fields: Record<string, unknown>, pending 
   await submit(page);
   if (!pending) await expect(table(page).getByText("first", { exact: true })).toBeVisible();
 }
+
+test("a successful restart clears the previous block while the new head is pending", async ({ page }) => {
+  await openSession(page, {});
+  await page.getByLabel("RPC URL:").fill("https://other.example/eth");
+  await page.evaluate(() => {
+    const host = window as unknown as Host;
+    host.nextRead = new Promise(resolve => { host.releaseRead = resolve; });
+    host.head.hash = "second";
+  });
+  await submit(page);
+  await expect(table(page).getByRole("row")).toHaveCount(1);
+  await expect(status(page)).toHaveText("Helios started successfully.");
+  await page.evaluate(() => (window as unknown as Host).releaseRead!());
+  await expect(table(page).getByText("second")).toBeVisible();
+});
 
 test("pending sync disables submission and delays the first read until ready", async ({ page }) => {
   await openSession(page, {}, true);
