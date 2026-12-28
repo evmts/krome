@@ -140,3 +140,15 @@ We welcome contributions! Please see our [Contributing Guide](CONTRIBUTING.md) f
 ## License
 
 [MIT](LICENSE)
+
+## Tested behavior
+
+The block poller tolerates ten consecutive failures by default. The eleventh ends polling with the last Rust error as its cause. A successful poll resets the budget even when the head is unchanged. The [boundary tests](src/lib/block-poller.boundary.test.ts) check all three cases.
+
+Run the linked tests from the repository root after installing dependencies.
+
+```sh
+./node_modules/.bin/vitest run --maxWorkers=1 src/lib/block-details.test.ts src/lib/block-format.test.ts src/lib/block-poller.test.ts src/lib/block-poller.boundary.test.ts src/lib/helios-config.test.ts src/lib/configuration-inputs.test.ts
+```
+
+If you change a linked test, update this page in the same change. [How Smithers checks the links](https://github.com/smithersai/action/blob/2c1ef951d3fdb397325333f7c3a26429e5a315af/docs/impact.md)

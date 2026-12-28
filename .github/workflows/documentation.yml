@@ -1,0 +1,44 @@
+name: Documentation examples
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  examples:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "26.15.1"
+      - run: npm install --global pnpm@12.30.1
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: ./node_modules/.bin/vitest run --maxWorkers=1 src/lib/block-details.test.ts src/lib/block-format.test.ts src/lib/block-poller.test.ts src/lib/block-poller.boundary.test.ts src/lib/helios-config.test.ts src/lib/configuration-inputs.test.ts
+      - uses: smithersai/action/docs/native@2c1ef951d3fdb397325333f7c3a26429e5a315af
+        with:
+          base: ${{ github.event.pull_request.base.sha || github.event.before }}
+  review-docs:
+    needs: examples
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.SMITHERS_DOCS_MODEL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "26.15.1"
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version: 1.4.5
+      - uses: smithersai/action/docs/review@2c1ef951d3fdb397325333f7c3a26429e5a315af
+        with:
+          model: ${{ vars.SMITHERS_DOCS_MODEL }}
+          api-key: ${{ secrets.OPENAI_API_KEY }}

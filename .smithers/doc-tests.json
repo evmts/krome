@@ -1,0 +1,10 @@
+{
+  "README.md": [
+    "src/lib/block-details.test.ts",
+    "src/lib/block-format.test.ts",
+    "src/lib/block-poller.test.ts",
+    "src/lib/block-poller.boundary.test.ts",
+    "src/lib/helios-config.test.ts",
+    "src/lib/configuration-inputs.test.ts"
+  ]
+}
