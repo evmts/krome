@@ -1,0 +1,16 @@
+{
+  "name": "port-4011-payproof",
+  "private": true,
+  "type": "module",
+  "description": "Experiment: a verified, complete ETH activity statement for the time a Krome app was closed",
+  "scripts": {
+    "test": "node --test test/unit.test.ts",
+    "bench": "node bench.ts",
+    "demo": "node demo.ts"
+  },
+  "engines": { "node": ">=22.18" },
+  "dependencies": {
+    "@ethereumjs/mpt": "10.2.0",
+    "viem": "2.46.0"
+  }
+}
