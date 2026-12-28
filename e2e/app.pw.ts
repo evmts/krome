@@ -63,6 +63,18 @@ test("restarts while the head is unchanged", async ({ page }) => {
     .toEqual(["https://ethereum-rpc.publicnode.com", "https://other.example/eth"]);
 });
 
+test("a repeated submit starts Helios once", async ({ page }) => {
+  await mockTauri(page);
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Start Helios and Get Latest Block" })).toBeEnabled();
+  await page.locator("form").evaluate((form: HTMLFormElement) => {
+    form.requestSubmit();
+    form.requestSubmit();
+  });
+  await expect(page.getByRole("row", { name: /hash 0xaaa/ })).toBeVisible();
+  expect((await invokes(page)).filter((c) => c.cmd === "start_helios")).toHaveLength(1);
+});
+
 test("invalid input does not stop the running poll", async ({ page }) => {
   await mockTauri(page, { hashes: ["0xaaa", "0xbbb", "0xccc"] });
   await page.goto("/");

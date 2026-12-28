@@ -46,6 +46,9 @@
 
   async function onsubmit(event: Event) {
     event.preventDefault();
+    // The button is only disabled after Svelte re-renders, so a second submit
+    // in the same tick would start another Helios client.
+    if (appState.loading) return;
 
     const validation = validateHeliosParams({
       rpcUrl: appState.rpcUrl,

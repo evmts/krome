@@ -16,7 +16,7 @@ if not proofs or {path.name for path in proofs} != set(pins):
     raise SystemExit("proof inventory drift")
 for proof in sorted(proofs):
     bindings = pins[proof.name]
-    if not bindings or str(proof.relative_to(ROOT)) not in bindings or len(bindings) < 2:
+    if not bindings or proof.relative_to(ROOT).as_posix() not in bindings or len(bindings) < 2:
         raise SystemExit(f"incomplete bindings for {proof}")
     for relative, digest in bindings.items():
         if hashlib.sha256((ROOT / relative).read_bytes()).hexdigest() != digest:
