@@ -79,6 +79,20 @@ test("a different block at the same height is refused before any state is read",
   expect(requests.map((r) => r.method)).toEqual(["eth_getBlockByNumber"]);
 });
 
+test.each(["payout", "revert"])("refuses a %s if the RPC changes blocks during state reads", async (result) => {
+  const { chain, head, call, from } = await setup();
+  if (result === "payout") await chain.mineBlock();
+  const verified = await head();
+  let readState = false;
+  const { rpc } = spy(chain.rpc("rpc-a.example"), (method, value) => {
+    if (method === "eth_getStorageAt") readState = true;
+    if (readState && method === "eth_getBlockByNumber") return { ...value, hash: `0x${"22".repeat(32)}` };
+    return value;
+  });
+
+  await expect(previewAtHead({ head: verified, rpc, from, call })).rejects.toBeInstanceOf(RpcOutOfSyncError);
+});
+
 test("an RPC ahead of the head still answers for the verified block", async () => {
   const { chain, head, call, from } = await setup();
   const { requests, rpc } = spy(chain.rpc("rpc-a.example"));

@@ -56,23 +56,28 @@ export async function previewAtHead(options: {
 }): Promise<Preview> {
   const { head, rpc, from, call } = options;
 
-  const served = await rpc.transport.request({
-    method: "eth_getBlockByNumber",
-    params: [head.number, false],
-  });
-  if (served?.hash !== head.hash) throw new RpcOutOfSyncError(rpc.name, head, served?.hash);
+  async function checkHead() {
+    const served = await rpc.transport.request({
+      method: "eth_getBlockByNumber",
+      params: [head.number, false],
+    });
+    if (served?.hash !== head.hash) throw new RpcOutOfSyncError(rpc.name, head, served?.hash);
+  }
+
+  await checkHead();
 
   const fork = createMemoryClient({
     fork: { transport: rpc.transport, blockTag: BigInt(head.number) },
   });
   const outcome = await fork.tevmContract({ ...call, from, throwOnFail: false } as any);
 
+  // Number-pinned reads can cross a reorg. Check again before reporting a payout or a revert.
   const failure = outcome.errors?.[0];
+  if (failure !== undefined && failure.name !== "Revert") throw failure;
+  await checkHead();
   if (failure === undefined) {
     return { ok: true, result: outcome.data, gasUsed: outcome.executionGasUsed };
   }
-  // Anything but a revert (an RPC that drops mid-preview, say) is not an answer.
-  if (failure.name !== "Revert") throw failure;
   const { errorName, args } = decodeErrorResult({ abi: call.abi, data: outcome.rawData });
   return { ok: false, error: errorName, args: args ?? [] };
 }

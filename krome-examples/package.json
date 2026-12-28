@@ -5,7 +5,7 @@
   "license": "MIT",
   "type": "module",
   "engines": {
-    "node": ">=22.13"
+    "node": ">=22.17"
   },
   "scripts": {
     "create-app": "node setup.mjs",

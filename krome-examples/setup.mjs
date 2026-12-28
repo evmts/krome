@@ -7,7 +7,7 @@ import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSyn
 import { dirname, join } from "node:path";
 import { appDir, fail, pnpm, root } from "./run.mjs";
 
-const KROME_COMMIT = "50e6a1b4fa163474fb68e8fdb20d05450c40379e";
+const KROME_COMMIT = "62db78bdb40ab1fc3c7ef1b63c8e0a3f0108aa8a";
 
 if (!existsSync(appDir)) {
   const url = `https://codeload.github.com/evmts/krome/tar.gz/${KROME_COMMIT}`;

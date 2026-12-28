@@ -10,7 +10,7 @@ Everything runs offline on synthetic data once installed. You do not need Rust, 
 
 ## Run it
 
-You need Node.js 22.13 or later, [pnpm](https://pnpm.io) 10 or later, and `tar`.
+You need Node.js 22.17 or later (24 recommended), [pnpm](https://pnpm.io) 10 or later, and `tar`.
 
 ```bash
 node setup.mjs    # creates ./app from a pinned Krome commit and adds the recipe
@@ -43,7 +43,7 @@ To click through the same scenario, run `pnpm dev` in `app` and open <http://loc
 node setup.mjs ../my-app
 ```
 
-This only adds files. If a file already exists with different content, setup lists it and copies nothing.
+Use a Krome version that accepts an AbortSignal in `RustBridge.getLatestBlock({ signal })` so leaving the page stops polling. Setup only adds files. If a file already exists with different content, setup lists it and copies nothing.
 
 | File | Purpose |
 | --- | --- |
@@ -59,15 +59,15 @@ This only adds files. If a file already exists with different content, setup lis
 
 Helios verifies the head, but Tevm reads contract state from an ordinary execution RPC. In the demo that RPC stops one block early, just before the claim lands. A fork of its `latest` block would still say "Claiming now pays 12 ETH" for a grant that has already been paid.
 
-`previewAtHead` avoids this in two steps. It compares the RPC's block hash with the verified one, and it pins every state read to that block number. If the hashes differ, it throws `RpcOutOfSyncError` instead of answering.
+`previewAtHead` pins state reads to the verified block number and checks the block hash from the RPC before and after the simulation. If the hashes differ, it throws `RpcOutOfSyncError` instead of answering.
 
 To recover, press **Try again** once the RPC has caught up, or pick another RPC. If the message says the RPC "serves a different block", check that it is on the same network.
 
-**What this does not prove:** a matching hash shows that the RPC knows the verified block. It does not prove the contract storage the RPC returns, so a dishonest RPC can still give a wrong preview.
+**What this does not prove:** the two checks can catch a reorganization during the simulation, but they cannot detect a block that changes and changes back between checks. They do not verify the storage returned by the RPC, so a dishonest RPC can still give a wrong preview.
 
 ## Go live
 
-In `src/routes/claim/+page.svelte`, replace the five demo lines with:
+In `src/routes/claim/+page.svelte`, replace the demo setup through `await bridge.start(...)` with:
 
 ```ts
 const RPC_URLS = ["https://your-rpc.example/key", "https://your-backup-rpc.example/key"];
@@ -101,7 +101,9 @@ node smoke.mjs --full    # also type-checks, builds, and clicks through /claim i
 
 ## Tested versions
 
-`setup.mjs` pins Krome to commit `50e6a1b4fa163474fb68e8fdb20d05450c40379e`. Krome's `package.json` pins pnpm 12.30.1, and its lockfile pins every dependency, including tevm 1.0.0-next.149, viem 2.46.0, svelte 5.61.1 and vite 8.4.4.
+`setup.mjs` pins Krome to commit `62db78bdb40ab1fc3c7ef1b63c8e0a3f0108aa8a`. This version supports canceling a block poll. Newer Krome templates enforce a size budget for the starter app. Bundling Tevm into the demo page exceeds that budget, so check the bundle size before adding the route to an existing app.
 
-- The install warns that `@tevm/contract` wants Node 24. The recipe was tested on Node 22.24.
+Krome's `package.json` pins pnpm 12.30.1, and its lockfile pins every dependency, including tevm 1.0.0-next.149, viem 2.46.0, svelte 5.61.1 and vite 8.4.4.
+
+- The recipe uses Node 24 to match the `@tevm/contract` engine requirement.
 - Behind a proxy, set `NODE_USE_ENV_PROXY=1` so that `setup.mjs` can download Krome.

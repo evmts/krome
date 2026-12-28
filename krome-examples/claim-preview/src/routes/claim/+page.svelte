@@ -16,23 +16,24 @@
 
   let demo: Awaited<ReturnType<typeof createDemoChain>>;
   let stuckAt: bigint | undefined;
-  let destroyed = false;
+  const polling = new AbortController();
 
   onMount(async () => {
     try {
-      // To go live, replace the next five lines. See the krome-examples README.
+      // To go live, replace the following demo setup. See the krome-examples README.
       demo = await createDemoChain();
+      if (polling.signal.aborted) return;
       claimCall = demo.claimCall;
       rpcs = [demo.rpc("rpc-a.example", () => stuckAt), demo.rpc("rpc-b.example")];
       const bridge = new RustBridge(demo.invoke);
       await bridge.start({ rpcUrl: "https://rpc-a.example/eth", chainId: 1 });
 
-      for await (const block of bridge.getLatestBlock()) {
-        if (destroyed) break;
+      for await (const block of bridge.getLatestBlock({ signal: polling.signal })) {
         head = block;
         sent = false;
       }
     } catch (e) {
+      if (polling.signal.aborted) return;
       // Without a verified head there is nothing to preview. Tauri rejects with strings.
       head = undefined;
       preview = undefined;
@@ -40,7 +41,7 @@
     }
   });
   onDestroy(() => {
-    destroyed = true;
+    polling.abort();
   });
 
   // A new head or RPC makes the old answer wrong, so clear it before asking again.
