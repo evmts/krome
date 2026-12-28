@@ -1,0 +1,26 @@
+{
+ "date": "2026-12-25",
+ "node": "v22.24.0",
+ "pnpm": "12.30.1",
+ "sha": "50e6a1b4fa163474fb68e8fdb20d05450c40379e",
+ "ran": {
+  "pnpm test": "46 tests passed in 6 files",
+  "pnpm lint": "0 errors, 0 warnings",
+  "pnpm build": "built, with undefined-import warnings from wagmi and viem",
+  "PW_CHANNEL=chrome pnpm test:e2e": "5 tests passed",
+  "node bench/columns.mjs": "completed",
+  "python3 scripts/check-safety-audit.py": "7 reviewed files, zero drift",
+  "python3 verify/smt/run_smt_suite.py --check": "3 model bindings OK, solver not run",
+  "npx degit evmts/krome my-app": "copy identical to the source archive at the SHA"
+ },
+ "install": {
+  "packages": 637,
+  "seconds": 9.1
+ },
+ "not_run": [
+  "cargo test, clippy or any Rust build (WebKitGTK development libraries absent)",
+  "pnpm tauri dev or build",
+  "live Helios sync (consensus host blocked)",
+  "Foundry, Anvil, Lean and Z3 suites (tools absent)"
+ ]
+}

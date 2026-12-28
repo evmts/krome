@@ -1,0 +1,28 @@
+{
+ "command": "node bench/columns.mjs",
+ "node": "v22.24.0",
+ "date": "2026-12-25",
+ "note": "One run on a shared 4-vCPU sandbox: 128 rows, 1,000 warm samples per implementation.",
+ "results": [
+  {
+   "name": "production",
+   "unit": "us",
+   "firstCall": 78.69,
+   "samples": 1000,
+   "median": 4.6,
+   "p95": 25.13,
+   "p99": 49.65,
+   "iqr": 0.35
+  },
+  {
+   "name": "reference",
+   "unit": "us",
+   "firstCall": 31.83,
+   "samples": 1000,
+   "median": 12.44,
+   "p95": 26.12,
+   "p99": 60.21,
+   "iqr": 0.95
+  }
+ ]
+}

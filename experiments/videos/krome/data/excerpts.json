@@ -1,0 +1,97 @@
+{
+ "validate": {
+  "path": "src/lib/helios-config.ts",
+  "first": 40,
+  "lines": [
+   "if (!isHttpUrl(rpcUrl)) {",
+   "  errors.push(\"RPC URL must be an http(s) URL\");",
+   "}"
+  ]
+ },
+ "bridge": {
+  "path": "src/lib/rust-bridge.ts",
+  "first": 24,
+  "lines": [
+   "async start(params: HeliosParams): Promise<void> {",
+   "  await this.invokeCommand<void>(\"start_helios\", { ...params });",
+   "}"
+  ]
+ },
+ "gates": {
+  "path": "src-tauri/src/helios.rs",
+  "first": 97,
+  "lines": [
+   "let network = get_network(chain_id)?;",
+   "let execution_rpc = validate_rpc_url(\"RPC URL\", &rpc_url)?;",
+   "let consensus_rpc = validate_rpc_url(\"Consensus RPC\", &resolve_consensus_rpc(consensus_rpc))?;"
+  ]
+ },
+ "swap": {
+  "path": "src-tauri/src/helios.rs",
+  "first": 113,
+  "lines": [
+   "client",
+   "    .start()",
+   "    .await",
+   "    .map_err(|e| format!(\"Failed to start client: {e:?}\"))?;",
+   "client.wait_synced().await;",
+   "",
+   "// Swap in the new client, then stop the old one outside the lock.",
+   "if let Some(previous) = state.replace(Some(Arc::new(client)))? {",
+   "    previous.shutdown().await;",
+   "}",
+   "Ok(())"
+  ]
+ },
+ "latest": {
+  "path": "src-tauri/src/helios.rs",
+  "first": 127,
+  "lines": [
+   "pub async fn get_latest_block(state: State<'_, HeliosState>) -> Result<Value, String> {",
+   "    let client = state.get()?;",
+   "    let block = client",
+   "        .get_block_by_number(BlockTag::Latest, false)",
+   "        .await",
+   "        .map_err(|e| format!(\"Failed to get block: {e:?}\"))?;",
+   "    serde_json::to_value(block).map_err(|e| format!(\"Serialization error: {e:?}\"))",
+   "}"
+  ]
+ },
+ "poll": {
+  "path": "src/lib/block-poller.ts",
+  "first": 54,
+  "lines": [
+   "const block = await fetchBlock();",
+   "failures = 0;",
+   "if (block.hash !== lastHash) {",
+   "  lastHash = block.hash;",
+   "  yield block;",
+   "}"
+  ]
+ },
+ "budget": {
+  "path": "src/lib/block-poller.ts",
+  "first": 61,
+  "lines": [
+   "failures++;",
+   "if (failures > maxConsecutiveFailures) {",
+   "  throw new Error(",
+   "    `Failed to get block ${failures} times in a row. Is Helios started and healthy?`,",
+   "    { cause: error },",
+   "  );",
+   "}"
+  ]
+ },
+ "classify": {
+  "path": "src/lib/block-format.ts",
+  "first": 14,
+  "lines": [
+   "if (Array.isArray(value)) {",
+   "  if (value.length === 0) return \"empty-array\";",
+   "  return value.every(isPlainRecord) ? \"object-array\" : \"primitive-array\";",
+   "}",
+   "if (typeof value === \"object\" && value !== null) return \"object\";",
+   "return \"primitive\";"
+  ]
+ }
+}
