@@ -26,7 +26,7 @@ This section maps the attack surface so a reviewer can start in the right place.
    only the RPC, WalletConnect, and font origins you use.
 2. **Shared WalletConnect project ID.** `+page.svelte` ships a demo project ID.
    Replace it with your own; the demo ID can be rate-limited or revoked.
-3. **Default RPC endpoints.** The defaults (`rpc.ankr.com`, `lightclientdata.org`)
+3. **Default RPC endpoints.** The defaults (`ethereum-rpc.publicnode.com`, `lightclientdata.org`)
    are public third-party services. The consensus RPC is a trust anchor for
    Helios; choose one you trust or run your own.
 4. **Unbounded RPC hosts.** Both the frontend (`validateHeliosParams`) and the
